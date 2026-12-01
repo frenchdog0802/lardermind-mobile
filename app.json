@@ -3,7 +3,7 @@
     "scheme": "lardermind",
     "name": "LarderMind",
     "slug": "PantryApp",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -17,7 +17,8 @@
       "supportsTablet": true,
       "requireFullScreen": true,
       "bundleIdentifier": "com.lardermind.app",
-      "buildNumber": "4",
+      "icon": "./assets/icon.png",
+      "buildNumber": "8",
       "usesAppleSignIn": true,
       "appleTeamId": "535UF7UZS4",
       "infoPlist": {
@@ -29,7 +30,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#F3F0E8"
+        "backgroundColor": "#77976E"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
