@@ -1,4 +1,5 @@
 import { fetch as expoFetch } from 'expo/fetch';
+import { CHAT_REPLY_FAILED, isInternalChatError } from '../utils/chatError';
 import { api, notifyUnauthorized } from './client';
 import { authHelper } from './auth-helper';
 import { ApiResponse } from '../types';
@@ -189,7 +190,14 @@ function parseSseEvent(block: string, handlers: StreamSendHandlers) {
     }
 
     if (eventName === 'done') {
-        handlers.onDone(JSON.parse(data) as ChatResponseData);
+        let parsedDone: ChatResponseData;
+        try {
+            parsedDone = JSON.parse(data) as ChatResponseData;
+        } catch {
+            handlers.onError(CHAT_REPLY_FAILED);
+            return;
+        }
+        handlers.onDone(parsedDone);
         return;
     }
 
@@ -210,10 +218,14 @@ function parseSseEvent(block: string, handlers: StreamSendHandlers) {
 
     if (eventName === 'error') {
         try {
-            const parsed = JSON.parse(data) as { message?: string };
-            handlers.onError(parsed.message ?? 'Something went wrong. Please try again.');
+            const parsed = JSON.parse(data) as { message?: string; code?: string };
+            handlers.onError(
+                parsed.code === 'chat_reply_failed' || isInternalChatError(parsed.message)
+                    ? CHAT_REPLY_FAILED
+                    : (parsed.message ?? CHAT_REPLY_FAILED),
+            );
         } catch {
-            handlers.onError(data);
+            handlers.onError(isInternalChatError(data) ? CHAT_REPLY_FAILED : data);
         }
     }
 }
@@ -273,7 +285,7 @@ async function consumeSseStream(
         }
     } finally {
         if (!receivedTerminalEvent && !signal?.aborted) {
-            handlers.onError('The reply was interrupted. Please try again.');
+            handlers.onError(CHAT_REPLY_FAILED);
         }
     }
 }
@@ -327,7 +339,11 @@ export const chatApi = {
                 await notifyUnauthorized();
             }
             const text = await response.text().catch(() => '');
-            handlers.onError(text || `Stream request failed (${response.status})`);
+            handlers.onError(
+                text && !isInternalChatError(text) && text.length < 300 && !text.trimStart().startsWith('<')
+                    ? text
+                    : CHAT_REPLY_FAILED,
+            );
             return;
         }
 

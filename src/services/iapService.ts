@@ -324,7 +324,7 @@ export async function restoreSubscription(): Promise<{
 
 export async function openManageSubscriptions(): Promise<void> {
     if (!isIapSupported()) return;
-    await RNIap.showManageSubscriptionsIOS().catch(() => undefined);
+    await RNIap.showManageSubscriptionsIOS();
 }
 
 // ---------------------------------------------------------------------------- display helpers

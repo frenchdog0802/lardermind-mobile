@@ -10,10 +10,12 @@ import AppHeader from '../components/AppHeader';
 import { userPreferencesApi } from '../api/userPreferences';
 import { colors } from '../theme/tokens';
 import i18n, { AppLanguage, persistLanguage } from '../i18n';
+import { useSubscription } from '../services/iapService';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
-  const { logout, deleteAccount, user, isGuest } = useAuth();
+  const { logout, deleteAccount, updateName, user, isGuest } = useAuth();
+  const { isPro, loading: subscriptionLoading } = useSubscription();
   const { userSettings, updateUserSettings } = usePantry();
   const navigation = useNavigation();
 
@@ -31,6 +33,8 @@ export default function SettingsScreen() {
   const [errorMessage, setErrorMessage] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [savingName, setSavingName] = useState(false);
+  const [nameError, setNameError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -100,6 +104,37 @@ export default function SettingsScreen() {
       ...userSettings,
       language: lng,
     });
+  };
+
+  // Profile tab: only the display name is persisted (to the server); email is read-only data.
+  const handleSaveProfile = async () => {
+    setNameError('');
+    const trimmed = name.trim();
+    if (!trimmed || Array.from(trimmed).length > 60) {
+      setNameError(t('settings.nameInvalid'));
+      return;
+    }
+    if (trimmed === (user?.name ?? '').trim()) {
+      setName(trimmed);
+      return;
+    }
+    setSavingName(true);
+    try {
+      const result = await updateName(trimmed);
+      if (!result.success) {
+        setNameError(t('settings.nameSaveError'));
+        return;
+      }
+      setName(trimmed);
+      setShowSaveMessage(true);
+      setTimeout(() => {
+        setShowSaveMessage(false);
+      }, 3000);
+    } catch {
+      setNameError(t('settings.nameSaveError'));
+    } finally {
+      setSavingName(false);
+    }
   };
 
   const handleSave = async () => {
@@ -245,12 +280,20 @@ export default function SettingsScreen() {
                     />
                   </View>
                   <TouchableOpacity
-                    onPress={handleSave}
+                    onPress={handleSaveProfile}
+                    disabled={savingName}
+                    style={{ opacity: savingName ? 0.6 : 1 }}
                     className="bg-herb py-3 px-4 rounded-lg flex-row items-center justify-center"
+                    testID="save-profile-button"
                   >
                     <SaveIcon size={18} color={colors.onHerb} />
                     <Text className="text-white font-medium ml-2">{t('common.save')}</Text>
                   </TouchableOpacity>
+                  {nameError ? (
+                    <Text className="text-sm mt-2" style={{ color: colors.danger }} testID="name-error">
+                      {nameError}
+                    </Text>
+                  ) : null}
                 </View>
               )}
 
@@ -341,12 +384,15 @@ export default function SettingsScreen() {
             </View>
           </View>
 
-          <TouchableOpacity
-            onPress={() => navigation.navigate('Subscription' as never)}
-            className="bg-surface border border-line py-4 rounded-lg mt-4"
-          >
-            <Text className="text-herb text-center font-medium">Upgrade</Text>
-          </TouchableOpacity>
+          {!isPro && !subscriptionLoading ? (
+            <TouchableOpacity
+              onPress={() => navigation.navigate('Subscription' as never)}
+              className="bg-surface border border-line py-4 rounded-lg mt-4"
+              testID="upgrade-button"
+            >
+              <Text className="text-herb text-center font-medium">{t('settings.upgrade')}</Text>
+            </TouchableOpacity>
+          ) : null}
 
           <TouchableOpacity
             onPress={handleLogout}

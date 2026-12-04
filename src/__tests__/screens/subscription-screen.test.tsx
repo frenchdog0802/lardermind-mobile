@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
-import { Linking } from 'react-native';
+import { Alert, Linking } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import SubscriptionScreen from '../../screens/SubscriptionScreen';
 
@@ -136,6 +136,25 @@ describe('SubscriptionScreen (paywall)', () => {
         expect(r.getByTestId('manage-subscription')).toBeTruthy();
         expect(r.getByTestId('link-terms')).toBeTruthy();
         expect(r.queryByTestId('restore-purchases')).toBeNull();
+    });
+
+    it('shows a friendly localized alert (not a raw error) when opening manage fails', async () => {
+        const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+        mockState = baseState({
+            isPro: true,
+            managedByApple: true,
+            manage: jest.fn().mockRejectedValue(new Error('{"raw":"boom"}')),
+        });
+        const r = render(<SubscriptionScreen />);
+        fireEvent.press(r.getByTestId('manage-subscription'));
+        await waitFor(() => expect(alertSpy).toHaveBeenCalledTimes(1));
+        expect(String(alertSpy.mock.calls[0][0])).toMatch(/Couldn't open subscription settings/);
+        expect(String(alertSpy.mock.calls[0][0])).not.toMatch(/boom/);
+    });
+
+    it('hides manage for non-Apple (e.g. comp / Stripe-sourced) Pro', () => {
+        mockState = baseState({ isPro: true, managedByApple: false });
+        expect(render(<SubscriptionScreen />).queryByTestId('manage-subscription')).toBeNull();
     });
 
     it('shows an inline error from a failed purchase', () => {

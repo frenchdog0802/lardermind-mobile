@@ -27,6 +27,7 @@ import { usePantry } from '../contexts/pantryContext';
 import { useAuth } from '../contexts/authContext';
 import AppHeader from '../components/AppHeader';
 import { ChatMessageRow } from '../components/chat/ChatMessageRow';
+import { isInternalChatError } from '../utils/chatError';
 import ChatEmptyState from '../components/chat/ChatEmptyState';
 import { chatApi, ChatResponseData, ChatResponseType, HistoryMessage, HistoryPendingInterrupt, PendingToolSummary } from '../api/chat';
 import { classifyResumeFailure, isExpiredApproval } from '../utils/chatResume';
@@ -595,7 +596,7 @@ export default function AICookingAssistantScreen() {
                         }
                     },
                     onError: (message) => {
-                        const text = message || t('ai.noResponse');
+                        const text = isInternalChatError(message) ? t('ai.replyFailed') : message || t('ai.noResponse');
                         if (
                             isGuest &&
                             /signup_required|sign up to save/i.test(text)

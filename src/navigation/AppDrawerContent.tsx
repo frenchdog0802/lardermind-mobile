@@ -23,6 +23,7 @@ import {
   Plus,
 } from 'lucide-react-native';
 import { chatApi, type ChatSession } from '../api/chat';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../theme/tokens';
 
 type PrimaryRoute =
@@ -50,6 +51,7 @@ export default function AppDrawerContent(props: DrawerContentComponentProps) {
   const { navigation, state } = props;
   const activeRoute = state.routeNames[state.index] ?? 'Chat';
   const drawerStatus = useDrawerStatus();
+  const insets = useSafeAreaInsets();
 
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [loadingSessions, setLoadingSessions] = useState(false);
@@ -115,7 +117,7 @@ export default function AppDrawerContent(props: DrawerContentComponentProps) {
     <View className="flex-1 bg-linen">
       <DrawerContentScrollView
         {...props}
-        contentContainerStyle={{ paddingTop: 8, paddingBottom: 16 }}
+        contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 16 }}
       >
         <Text className="font-display text-2xl font-semibold text-ink px-4 mb-4">
           LarderMind

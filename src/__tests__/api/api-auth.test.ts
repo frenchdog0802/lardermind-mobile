@@ -75,6 +75,12 @@ describe('auth API', () => {
             expect(res.success).toBe(true);
         });
 
+        it('PATCHes user with the new name', async () => {
+            mockedApi.patch.mockResolvedValue({ success: true, data: { name: 'Alice' } });
+            await auth.updateName('Alice');
+            expect(mockedApi.patch).toHaveBeenCalledWith('user', { name: 'Alice' });
+        });
+
         it('POSTs the email to auth/password-reset/request', async () => {
             mockedApi.post.mockResolvedValue({ success: true });
             await auth.requestPasswordReset('a@b.com');

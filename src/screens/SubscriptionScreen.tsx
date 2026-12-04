@@ -56,6 +56,14 @@ export default function SubscriptionScreen() {
         // 'cancelled' is silent; 'error' is shown inline via `error`.
     };
 
+    const onManage = async () => {
+        try {
+            await manage();
+        } catch {
+            Alert.alert(t('paywall.manageError'));
+        }
+    };
+
     const onRestore = async () => {
         const outcome = await restore();
         if (outcome === 'restored') {
@@ -88,7 +96,7 @@ export default function SubscriptionScreen() {
                     )}
                     {managedByApple && (
                         <TouchableOpacity
-                            onPress={manage}
+                            onPress={onManage}
                             className="mt-6 py-3 px-6 rounded-xl border border-line"
                             testID="manage-subscription"
                         >

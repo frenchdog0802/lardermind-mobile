@@ -33,6 +33,8 @@ interface AuthContextType {
     logout: () => Promise<void>;
     /** Permanently deletes the account on the server, then clears session + offline data. */
     deleteAccount: () => Promise<AuthResponse>;
+    /** Saves a new display name on the server, then updates the in-memory + persisted user. */
+    updateName: (name: string) => Promise<AuthResponse>;
     isAuthenticated: boolean;
     isGuest: boolean;
 }
@@ -86,6 +88,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             return { success: false, message: 'Could not delete account' };
         }
     }, [logout]);
+
+    const updateName = useCallback(async (name: string): Promise<AuthResponse> => {
+        try {
+            const response = await auth.updateName(name);
+            const current = userRef.current;
+            if (!response?.success || !response.data || !current) {
+                return { success: false, message: response?.message };
+            }
+            const nextUser: User = { ...current, name: response.data.name };
+            setUser(nextUser);
+            await AsyncStorage.setItem('user', JSON.stringify(nextUser));
+            return { success: true };
+        } catch (error) {
+            console.error('Error updating name:', error);
+            return { success: false };
+        }
+    }, []);
 
     useEffect(() => {
         setUnauthorizedHandler(() => {
@@ -347,11 +366,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             continueAsGuest,
             logout,
             deleteAccount,
+            updateName,
             isAuthenticated: !!user,
             isGuest,
             signUp,
         }),
-        [user, initializing, submitting, logout, deleteAccount, isGuest],
+        [user, initializing, submitting, logout, deleteAccount, updateName, isGuest],
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -71,6 +71,11 @@ export const auth = {
         return api.post<GuestMintData>('auth/guest', {});
     },
 
+    /** Update the signed-in user's display name. Returns the fresh user DTO. */
+    updateName: (name: string): Promise<ApiResponse<User>> => {
+        return api.patch<User>('user', { name });
+    },
+
     /** Permanently delete the authenticated account (Apple 5.1.1(v)). */
     deleteAccount: (): Promise<ApiResponse<null>> => {
         return api.delete<null>('auth/account');

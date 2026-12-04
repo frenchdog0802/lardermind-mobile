@@ -20,6 +20,9 @@ jest.mock('../../contexts/pantryContext', () => ({
 jest.mock('../../api/userPreferences', () => ({
     userPreferencesApi: { get: jest.fn(async () => null), update: jest.fn() },
 }));
+jest.mock('../../services/iapService', () => ({
+    useSubscription: () => ({ isPro: false, loading: false }),
+}));
 jest.mock('../../components/AppHeader', () => () => null);
 jest.mock('@react-navigation/native', () => ({
     ...jest.requireActual('@react-navigation/native'),
