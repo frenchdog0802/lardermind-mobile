@@ -345,7 +345,7 @@ export default function SettingsScreen() {
             onPress={() => navigation.navigate('Subscription' as never)}
             className="bg-surface border border-line py-4 rounded-lg mt-4"
           >
-            <Text className="text-herb text-center font-medium">Upgrade</Text>
+            <Text className="text-herb text-center font-medium">{t('settings.upgrade')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
