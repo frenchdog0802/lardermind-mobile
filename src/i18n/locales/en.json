@@ -191,7 +191,9 @@
     "deleteAccountConfirmGuest": "This permanently deletes this guest session and all of its data. This cannot be undone.",
     "deleteAccountConfirmAction": "Delete",
     "deleteAccountError": "Could not delete your account. Please check your connection and try again.",
-    "deleting": "Deleting…"
+    "deleting": "Deleting…",
+    "nameInvalid": "Enter a name up to 60 characters.",
+    "nameSaveError": "Could not save your name. Please check your connection and try again."
   },
   "calendar": {
     "title": "Cooking Calendar",
@@ -408,6 +410,7 @@
     "autoRenews": "Auto-renewing subscription. Cancel anytime in your Apple ID settings.",
     "restore": "Restore Purchases",
     "manage": "Manage subscription",
+    "manageError": "Couldn't open subscription settings. You can manage your subscription from your Apple ID settings in the App Store.",
     "terms": "Terms of Use",
     "privacy": "Privacy Policy",
     "linkError": "Couldn't open the link. Please try again.",
