@@ -27,7 +27,7 @@ export default function ChatEmptyState({
         ? 'ai.greetingAfternoon'
         : 'ai.greetingEvening';
 
-  const displayName = user?.first_name || user?.name || '';
+  const displayName = user?.name?.trim() || user?.first_name?.trim() || '';
   const periodGreeting = t(greetingKey);
   const headline = displayName
     ? t('home.welcomeBack', { name: displayName })
