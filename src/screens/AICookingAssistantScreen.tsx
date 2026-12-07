@@ -32,6 +32,7 @@ import ChatEmptyState from '../components/chat/ChatEmptyState';
 import { chatApi, ChatResponseData, ChatResponseType, HistoryMessage, HistoryPendingInterrupt, PendingToolSummary } from '../api/chat';
 import { classifyResumeFailure, isExpiredApproval } from '../utils/chatResume';
 import { mealPlanApi } from '../api/mealPlan';
+import { maybeRequestReview } from '../utils/reviewPrompt';
 import { unitConversionsApi } from '../api/unitConversions';
 import type { DefineUnitAction } from '../components/chat/ChatMessageRow';
 import { colors } from '../theme/tokens';
@@ -422,6 +423,10 @@ export default function AICookingAssistantScreen() {
             tasks.push(fetchAllShoppingListItems());
         }
         await Promise.all(tasks);
+        if (type === 'meal_plan_updated' && !isGuest) {
+            // Meal plan saved successfully: let the success UI render, then ask once for a rating.
+            setTimeout(() => { void maybeRequestReview(); }, 1500);
+        }
     };
 
     const sendChatMessage = async (

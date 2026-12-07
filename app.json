@@ -3,7 +3,7 @@
     "scheme": "lardermind",
     "name": "LarderMind",
     "slug": "PantryApp",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -18,7 +18,7 @@
       "requireFullScreen": true,
       "bundleIdentifier": "com.lardermind.app",
       "icon": "./assets/icon.png",
-      "buildNumber": "8",
+      "buildNumber": "9",
       "usesAppleSignIn": true,
       "appleTeamId": "535UF7UZS4",
       "infoPlist": {
