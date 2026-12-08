@@ -18,7 +18,7 @@
       "requireFullScreen": true,
       "bundleIdentifier": "com.lardermind.app",
       "icon": "./assets/icon.png",
-      "buildNumber": "12",
+      "buildNumber": "13",
       "usesAppleSignIn": true,
       "appleTeamId": "535UF7UZS4",
       "infoPlist": {

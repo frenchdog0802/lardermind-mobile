@@ -40,6 +40,7 @@ import { SkeletonList } from '../components/ui/Skeleton';
 import { DRAW_DISTANCE } from '../constants/listPerf';
 import { pickPantryImage } from '../utils/pantryImagePick';
 import { pantryVisionApi } from '../api/pantryVision';
+import { mergeStreamedFinal } from '../api/streamMerge';
 
 /** ChatGPT / Claude-style composer: one-line resting height, grows with content. */
 const INPUT_LINE_HEIGHT = 22;
@@ -311,6 +312,8 @@ export default function AICookingAssistantScreen() {
                         setPendingApproval(null);
                         return;
                     }
+                    // A reply is streaming (sent during bootstrap): history may not hold it yet.
+                    if (isTypingRef.current) return;
                     const list = sessionsRes.data?.sessions ?? [];
                     const initialId = list.find((s) => s.isDefault)?.id ?? list[0]?.id ?? null;
                     if (!initialId) {
@@ -324,6 +327,8 @@ export default function AICookingAssistantScreen() {
                     response = await chatApi.getHistory(initialId);
                 }
                 if (seq !== loadSeqRef.current) return;
+                // Never let a late history response overwrite a reply that is streaming now.
+                if (isTypingRef.current) return;
                 if (!response.success || !response.data) {
                     loadErrorRef.current = true;
                     setLoadError(true);
@@ -519,13 +524,19 @@ export default function AICookingAssistantScreen() {
         };
 
         let settled = false;
-        const settleStreaming = (updater: (message: Message) => Message) => {
+        const settleStreaming = (updater: (message: Message, streamed: string) => Message) => {
             settled = true;
-            // Final content replaces whatever was streamed; drop any unflushed tokens.
+            // Streamed text (flushed + still buffered) is never dropped: the updater merges
+            // it with the authoritative final text via mergeStreamedFinal.
+            const pendingChunk = tokenBufferRef.current;
             discardTokens();
             if (!mountedRef.current) return;
             setMessages((prev) =>
-                prev.map((message) => (message.id === assistantId ? updater(message) : message)),
+                prev.map((message) =>
+                    message.id === assistantId
+                        ? updater(message, message.content + pendingChunk)
+                        : message,
+                ),
             );
         };
 
@@ -543,12 +554,14 @@ export default function AICookingAssistantScreen() {
                         }
                     },
                     onReset: () => {
-                        // Text so far (e.g. "Let me check...") is not part of the final reply.
-                        discardTokens();
+                        // Legacy event: streamed text is never cleared. Only the status goes.
+                        flushTokens();
                         if (!mountedRef.current) return;
                         setMessages((prev) =>
                             prev.map((message) =>
-                                message.id === assistantId ? { ...message, content: '' } : message,
+                                message.id === assistantId
+                                    ? { ...message, statusText: undefined }
+                                    : message,
                             ),
                         );
                     },
@@ -572,10 +585,13 @@ export default function AICookingAssistantScreen() {
                         setPendingApproval(
                             pendingFrom(sessionId, tools, readInterruptId(response.data)),
                         );
-                        settleStreaming((message) => ({
+                        settleStreaming((message, streamed) => ({
                             ...message,
                             type: 'interrupt',
-                            content: response.message || t('ai.approvalRequired'),
+                            content: mergeStreamedFinal(
+                                streamed,
+                                response.message || t('ai.approvalRequired'),
+                            ),
                             streaming: false,
                             statusText: undefined,
                         }));
@@ -593,18 +609,22 @@ export default function AICookingAssistantScreen() {
                             setPendingApproval(
                                 pendingFrom(sessionId, tools, readInterruptId(response.data)),
                             );
-                            settleStreaming((message) => ({
+                            settleStreaming((message, streamed) => ({
                                 ...message,
                                 type: 'interrupt',
-                                content: response.message || t('ai.approvalRequired'),
+                                content: mergeStreamedFinal(
+                                    streamed,
+                                    response.message || t('ai.approvalRequired'),
+                                ),
                                 streaming: false,
                                 statusText: undefined,
                             }));
                             return;
                         }
                         const finalized = mapResponseToMessage(response);
-                        settleStreaming((message) => ({
+                        settleStreaming((message, streamed) => ({
                             ...finalized,
+                            content: mergeStreamedFinal(streamed, finalized.content),
                             id: assistantId,
                             timestamp: message.timestamp,
                             streaming: false,
@@ -633,10 +653,10 @@ export default function AICookingAssistantScreen() {
                                 },
                             ]);
                         }
-                        settleStreaming((entry) => ({
+                        settleStreaming((entry, streamed) => ({
                             ...entry,
                             type: 'error',
-                            content: text,
+                            content: mergeStreamedFinal(streamed, text),
                             streaming: false,
                             statusText: undefined,
                         }));
@@ -655,10 +675,10 @@ export default function AICookingAssistantScreen() {
             if (!controller.signal.aborted) {
                 console.error(error);
                 if (!settled) {
-                    settleStreaming((message) => ({
+                    settleStreaming((message, streamed) => ({
                         ...message,
                         type: 'error',
-                        content: t('ai.networkError'),
+                        content: mergeStreamedFinal(streamed, t('ai.networkError')),
                         streaming: false,
                         statusText: undefined,
                     }));
