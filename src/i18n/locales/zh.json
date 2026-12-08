@@ -238,6 +238,7 @@
     "addItem": "新增項目",
     "itemNamePlaceholder": "搜尋或輸入品名",
     "empty": "找不到項目",
+    "emptyPlanHint": "還沒有食材？我們幫你規劃餐點並列出購物清單。",
     "quantity": "數量",
     "unit": "單位",
     "expiry": "有效期限"
@@ -349,7 +350,7 @@
     "approvalNone": "目前沒有等待確認的操作。",
     "approvalErrorTitle": "無法繼續",
     "approvalError": "無法繼續這個操作，請再試一次。",
-    "emptyHint": "不用自己填表單 — 貼上冰箱或購物清單，我就幫你建議能煮什麼。",
+    "emptyHint": "還沒有食材？我們幫你規劃餐點並列出購物清單。也可以貼上冰箱清單，我就幫你建議能煮什麼。",
     "emptyCta": {
       "pantry": "請 AI 更新冰箱",
       "shopping": "請 AI 建立購物清單",

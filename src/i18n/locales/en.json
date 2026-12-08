@@ -238,6 +238,7 @@
     "addItem": "Add New Item",
     "itemNamePlaceholder": "Search or add item name",
     "empty": "No items found",
+    "emptyPlanHint": "No ingredients yet? We'll plan and make your shopping list.",
     "quantity": "Quantity",
     "unit": "Unit",
     "expiry": "Expiry"
@@ -349,7 +350,7 @@
     "approvalNone": "There's nothing waiting for approval.",
     "approvalErrorTitle": "Couldn't continue",
     "approvalError": "Could not resume the chat action. Please try again.",
-    "emptyHint": "Skip the forms — paste your fridge or shopping list and I’ll suggest what you can cook.",
+    "emptyHint": "No ingredients yet? We'll plan and make your shopping list. Or paste your fridge list and I’ll suggest what you can cook.",
     "emptyCta": {
       "pantry": "Ask AI to update pantry",
       "shopping": "Ask AI to build a list",

@@ -276,9 +276,11 @@ export default function PantryInventoryScreen() {
     const listEmpty = useMemo(() => (
         <View className="bg-surface rounded-xl p-6 items-center border border-line">
             <PackageIcon size={32} color={colors.line} />
-            <Text className="text-muted mt-2">No items found</Text>
+            <Text className="text-muted mt-2 text-center">
+                {searchQuery.trim() ? t('pantry.empty') : t('pantry.emptyPlanHint')}
+            </Text>
         </View>
-    ), []);
+    ), [t, searchQuery]);
 
     return (
         <View className="flex-1 bg-linen">
