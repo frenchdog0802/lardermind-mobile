@@ -239,6 +239,8 @@
     "itemNamePlaceholder": "Search or add item name",
     "empty": "No items found",
     "emptyPlanHint": "No ingredients yet? We'll plan and make your shopping list.",
+    "planCta": "Plan my meals & shopping list",
+    "planPrompt": "Plan my dinners for this week, and make a shopping list of everything I need to buy. My pantry is empty.",
     "quantity": "Quantity",
     "unit": "Unit",
     "expiry": "Expiry"

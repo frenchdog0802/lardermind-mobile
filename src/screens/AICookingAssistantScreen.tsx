@@ -51,6 +51,8 @@ const TOKEN_FLUSH_MS = 50;
 type ChatScreenParams = {
   Chat?: {
     initialPrompt?: string;
+    /** With initialPrompt: send it immediately instead of only prefilling the input. */
+    autoSend?: boolean;
     sessionId?: string;
     newChat?: boolean;
   };
@@ -192,9 +194,14 @@ export default function AICookingAssistantScreen() {
     useEffect(() => {
         const prompt = route.params?.initialPrompt;
         if (!prompt) return;
-        setInput(prompt);
-        navigation.setParams({ initialPrompt: undefined } as never);
-    }, [route.params?.initialPrompt, navigation]);
+        const autoSend = route.params?.autoSend === true;
+        navigation.setParams({ initialPrompt: undefined, autoSend: undefined } as never);
+        if (autoSend) {
+            void latestRef.current.sendChatMessage(prompt);
+        } else {
+            setInput(prompt);
+        }
+    }, [route.params?.initialPrompt, route.params?.autoSend, navigation]);
 
     const handleInputContentSizeChange = (
         event: NativeSyntheticEvent<TextInputContentSizeChangeEventData>,

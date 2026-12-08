@@ -279,8 +279,23 @@ export default function PantryInventoryScreen() {
             <Text className="text-muted mt-2 text-center">
                 {searchQuery.trim() ? t('pantry.empty') : t('pantry.emptyPlanHint')}
             </Text>
+            {searchQuery.trim() ? null : (
+                <TouchableOpacity
+                    testID="pantry-plan-cta"
+                    accessibilityRole="button"
+                    onPress={() =>
+                        navigation.navigate({
+                            name: 'Chat',
+                            params: { initialPrompt: t('pantry.planPrompt'), autoSend: true },
+                        } as never)
+                    }
+                    className="mt-4 bg-herb rounded-xl px-5 py-3"
+                >
+                    <Text className="text-white font-semibold text-center">{t('pantry.planCta')}</Text>
+                </TouchableOpacity>
+            )}
         </View>
-    ), [t, searchQuery]);
+    ), [t, searchQuery, navigation]);
 
     return (
         <View className="flex-1 bg-linen">

@@ -239,6 +239,8 @@
     "itemNamePlaceholder": "搜尋或輸入品名",
     "empty": "找不到項目",
     "emptyPlanHint": "還沒有食材？我們幫你規劃餐點並列出購物清單。",
+    "planCta": "幫我規劃餐點與購物清單",
+    "planPrompt": "幫我規劃這週的晚餐，並列出所有需要購買食材的購物清單。我的庫存是空的。",
     "quantity": "數量",
     "unit": "單位",
     "expiry": "有效期限"
