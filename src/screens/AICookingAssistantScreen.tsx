@@ -542,7 +542,18 @@ export default function AICookingAssistantScreen() {
                             tokenTimerRef.current = setTimeout(flushTokens, TOKEN_FLUSH_MS);
                         }
                     },
+                    onReset: () => {
+                        // Text so far (e.g. "Let me check...") is not part of the final reply.
+                        discardTokens();
+                        if (!mountedRef.current) return;
+                        setMessages((prev) =>
+                            prev.map((message) =>
+                                message.id === assistantId ? { ...message, content: '' } : message,
+                            ),
+                        );
+                    },
                     onStatus: (status) => {
+                        flushTokens();
                         setMessages((prev) =>
                             prev.map((message) =>
                                 message.id === assistantId

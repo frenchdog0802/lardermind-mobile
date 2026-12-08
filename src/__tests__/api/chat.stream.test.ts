@@ -108,4 +108,51 @@ describe('chatApi.streamSend', () => {
         expect(onError).not.toHaveBeenCalled();
         expect(onDone).not.toHaveBeenCalled();
     });
+
+    it('delivers live tokens, reset and status in order; done stays authoritative; unknown events are ignored', async () => {
+        const donePayload = { type: 'text', message: 'Your pantry is empty.', data: {} };
+        const events = [
+            ['session', '{"sessionId":"s1"}'],
+            ['token', '"Let me check "'],
+            ['reset', '{}'],
+            ['status', '{"tool":"listPantry","message":"Checking your pantry…"}'],
+            ['future_event', '{"x":1}'],
+            ['token', '"Your pantry "'],
+            ['token', '"is empty."'],
+            ['done', JSON.stringify(donePayload)],
+        ];
+        const payload = events.map(([e, d]) => `event: ${e}\ndata: ${d}\n\n`).join('');
+        // Split mid-event to exercise buffering.
+        const bytes = new TextEncoder().encode(payload);
+        const body = new ReadableStream<Uint8Array>({
+            start(controller) {
+                for (let i = 0; i < bytes.length; i += 13) controller.enqueue(bytes.slice(i, i + 13));
+                controller.close();
+            },
+        });
+        (expoFetch as jest.Mock).mockResolvedValue({ ok: true, body });
+
+        const calls: string[] = [];
+        const onError = jest.fn();
+        await chatApi.streamSend(
+            { message: 'what is in my pantry?' },
+            {
+                onToken: (t) => calls.push(`token:${t}`),
+                onReset: () => calls.push('reset'),
+                onStatus: (st) => calls.push(`status:${st.tool}:${st.message}`),
+                onDone: (r) => calls.push(`done:${r.message}`),
+                onError,
+            },
+        );
+
+        expect(calls).toEqual([
+            'token:Let me check ',
+            'reset',
+            'status:listPantry:Checking your pantry…',
+            'token:Your pantry ',
+            'token:is empty.',
+            'done:Your pantry is empty.',
+        ]);
+        expect(onError).not.toHaveBeenCalled();
+    });
 });
