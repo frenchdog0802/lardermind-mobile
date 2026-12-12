@@ -45,6 +45,7 @@ import { Recipe, Folder } from '../types';
 import { normalizeRecipe, usePantry } from '../contexts/pantryContext';
 import { CachedImage } from '../components/ui/CachedImage';
 import { SkeletonList } from '../components/ui/Skeleton';
+import { withUncategorizedFolder, filterRecipes, countRecipesByFolder, VIRTUAL_UNCATEGORIZED_ID } from '../utils/recipeFolders';
 import { FolderRow, RecipeRow } from '../components/recipes/RecipeListRows';
 import {
     RecipeIngredientRow,
@@ -205,30 +206,17 @@ export default function RecipeManagerScreen() {
     /**
      * Filter recipes based on current folder and search query
      */
-    const filteredRecipes = useMemo(() => {
-        return (Array.isArray(recipes) ? recipes : []).filter((recipe) => {
-            // Filter by folder
-            if (currentFolder && recipe.folder_id !== currentFolder.id) return false;
+    const displayFolders = useMemo(() => withUncategorizedFolder(folders), [folders]);
 
-            // Filter by search query
-            if (!searchQuery.trim()) return true;
-            const query = searchQuery.toLowerCase();
-            const matchesName = recipe.meal_name.toLowerCase().includes(query);
-            const matchesIngredient = recipe.ingredients?.some(
-                (item) => item.name.toLowerCase().includes(query)
-            );
-            return matchesName || matchesIngredient;
-        });
-    }, [recipes, currentFolder, searchQuery]);
+    const filteredRecipes = useMemo(
+        () => filterRecipes(Array.isArray(recipes) ? recipes : [], displayFolders, currentFolder, searchQuery),
+        [recipes, displayFolders, currentFolder, searchQuery],
+    );
 
-    const recipeCountByFolder = useMemo(() => {
-        const map: Record<string, number> = {};
-        for (const r of recipes) {
-            const id = r.folder_id || '';
-            map[id] = (map[id] ?? 0) + 1;
-        }
-        return map;
-    }, [recipes]);
+    const recipeCountByFolder = useMemo(
+        () => countRecipesByFolder(Array.isArray(recipes) ? recipes : [], displayFolders),
+        [recipes, displayFolders],
+    );
 
     const showSkeleton =
         !hasLoadedOnce &&
@@ -643,17 +631,19 @@ export default function RecipeManagerScreen() {
     // ========================================================================
 
     const handleRenameFolder = useCallback((f: Folder) => {
+        if (f.id === VIRTUAL_UNCATEGORIZED_ID) return;
         setEditingFolder(f);
         setNewFolderName(f.name);
         setShowFolderActions(null);
     }, []);
 
     const handleAddRecipeToFolder = useCallback((f: Folder) => {
-        openAddRecipeForm(f.id);
+        openAddRecipeForm(f.id === VIRTUAL_UNCATEGORIZED_ID ? "" : f.id);
         setShowFolderActions(null);
     }, [openAddRecipeForm]);
 
     const handleRequestDeleteFolder = useCallback((f: Folder) => {
+        if (f.id === VIRTUAL_UNCATEGORIZED_ID) return;
         setFolderToDelete(f);
         setShowDeleteConfirm(true);
         setShowFolderActions(null);
@@ -833,7 +823,7 @@ export default function RecipeManagerScreen() {
 
                     {!currentFolder ? (
                         <FlashList
-                            data={folders}
+                            data={displayFolders}
                             renderItem={renderFolderCard}
                             keyExtractor={(item) => item.id}
                             drawDistance={DRAW_DISTANCE}

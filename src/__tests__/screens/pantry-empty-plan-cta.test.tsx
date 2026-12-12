@@ -41,6 +41,7 @@ describe('PantryInventoryScreen empty state', () => {
     expect(arg.name).toBe('Chat');
     expect(arg.params.autoSend).toBe(true);
     expect(typeof arg.params.initialPrompt).toBe('string');
+    expect(arg.params.initialPrompt).toBe('ai.planPrompt');
     expect(arg.params.initialPrompt.length).toBeGreaterThan(10);
   });
 });

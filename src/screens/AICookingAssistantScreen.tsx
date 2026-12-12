@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { buildPlanPrompt } from '../utils/planPrompt';
 import {
     View,
     Text,
@@ -1018,7 +1019,13 @@ export default function AICookingAssistantScreen() {
                 ) : isEmptyChat ? (
                     <ChatEmptyState
                         suggestedPrompts={suggestedPrompts}
-                        onSelectPrompt={setInput}
+                        onSelectPrompt={(prompt) => {
+                            if (prompt === t('ai.planChip')) {
+                                void sendChatMessage(buildPlanPrompt(t));
+                            } else {
+                                setInput(prompt);
+                            }
+                        }}
                     />
                 ) : (
                     <FlashList
