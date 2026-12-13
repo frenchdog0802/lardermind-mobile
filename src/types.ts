@@ -154,6 +154,12 @@ export interface MealConfirmShortage {
     needed: number;
     available: number;
     unit: string;
+    amount_note?: string;
+    /** Backend: already covered by the unchecked shopping list. */
+    onShoppingList?: boolean;
+    shoppingListQuantity?: number;
+    shoppingListUnit?: string;
+    stillNeeded?: number;
 }
 
 export interface ConfirmMealPlanResult {

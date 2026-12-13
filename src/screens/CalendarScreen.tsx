@@ -14,6 +14,7 @@ import {
 import { FlashList } from '@shopify/flash-list';
 import { useTranslation } from 'react-i18next';
 import { isVagueAmount, resolveAmount } from '../utils/amountNote';
+import { shortageNames, shortagesNotOnList, shortagesOnList } from '../utils/shortages';
 import { Calendar as RNCalendar } from 'react-native-calendars';
 import {
     ChevronLeft,
@@ -49,6 +50,7 @@ export default function CalendarScreen() {
         fetchAllRecipes,
         confirmMealPlan,
         skipMealPlan,
+        shoppingList,
         errorByResource,
     } = usePantry();
 
@@ -188,17 +190,25 @@ export default function CalendarScreen() {
         if (response.success && response.data) {
             const shortages = response.data.shortages || [];
             if (shortages.length > 0) {
-                const summary = shortages
-                    .slice(0, 3)
-                    .map((sh) => resolveAmount(sh).name)
-                    .join(', ');
-                const extra = shortages.length > 3 ? t('calendar.andMore', { count: shortages.length - 3 }) : '';
-                Alert.alert(t('calendar.markCooked'), t('calendar.shortage', { summary, extra }));
+                const list = Array.isArray(shoppingList) ? shoppingList : [];
+                const join = (items: typeof shortages) => {
+                    const { names, more } = shortageNames(items);
+                    return {
+                        summary: names.join(', '),
+                        extra: more > 0 ? t('calendar.andMore', { count: more }) : '',
+                    };
+                };
+                const lines: string[] = [];
+                const missing = shortagesNotOnList(shortages, list);
+                const onList = shortagesOnList(shortages, list);
+                if (missing.length > 0) lines.push(t('calendar.shortage', join(missing)));
+                if (onList.length > 0) lines.push(t('calendar.onListSummary', join(onList)));
+                Alert.alert(t('calendar.markCooked'), lines.join('\n'));
             } else {
                 Alert.alert(t('calendar.markCooked'), t('calendar.confirmed', { name: item.meal_name }));
             }
         }
-    }, [confirmMealPlan, t]);
+    }, [confirmMealPlan, shoppingList, t]);
 
     const handleSkipMeal = useCallback(async (item: MealPlan) => {
         const response = await skipMealPlan(item.id);
