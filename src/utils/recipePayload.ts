@@ -1,5 +1,6 @@
 import type { IngredientEntry, Recipe } from '../types';
 import { preferredUnitForIngredient } from '../components/UnitSelect';
+import { normalizeIngredientRow, splitNameNote } from './amountNote';
 import { kindOf, type MeasurementSystem } from './units';
 
 /** Sync recipe-row unit fields from a catalog ingredient (avoids pcs vs volume errors). */
@@ -18,6 +19,8 @@ export function applyCatalogIngredient(
     };
   }
 
+  // Vague rows ("少許") keep quantity 0 / unit '' — never coerce them to "0 pcs".
+  const vague = Boolean(row.amount_note?.trim());
   const preferred = preferredUnitForIngredient(catalog, measurementSystem);
   const currentKind = kindOf(row.unit);
   const unitMismatched =
@@ -30,7 +33,7 @@ export function applyCatalogIngredient(
     unit_kind: preferred.kind || catalog.unit_kind,
     base_unit: catalog.base_unit,
     default_display_unit: catalog.default_display_unit,
-    unit: unitMismatched || !row.unit ? preferred.unit : row.unit,
+    unit: vague ? '' : unitMismatched || !row.unit ? preferred.unit : row.unit,
   };
 }
 
@@ -101,7 +104,7 @@ export function mergeRecipeFromApi(
     return {
         ...(raw ?? {}),
         folder_id: folder_id || null,
-        ingredients,
+        ingredients: ingredients.map((row) => normalizeIngredientRow(row as Recipe['ingredients'][number])),
     };
 }
 
@@ -110,12 +113,27 @@ export function serializeRecipePayload(recipe: Partial<Recipe>): Record<string, 
     const instructions = recipe.instructions;
     const ingredients = (recipe.ingredients ?? [])
         .filter((ing) => ing.name?.trim())
-        .map((ing) => ({
-            name: ing.name.trim(),
-            quantity: Number(ing.quantity) || 1,
-            unit: ing.unit?.trim() || undefined,
-            ingredient_id: ing.ingredient_id,
-        }));
+        .map((ing) => {
+            const note = ing.amount_note?.trim();
+            if (note && !(Number(ing.quantity) > 0)) {
+                // Vague amount: clean name + note, quantity 0, unit ''.
+                const split = splitNameNote(ing.name);
+                const name = split.note === note ? split.name : ing.name.trim();
+                return {
+                    name,
+                    quantity: 0,
+                    unit: '',
+                    amount_note: note,
+                    ingredient_id: ing.ingredient_id,
+                };
+            }
+            return {
+                name: ing.name.trim(),
+                quantity: Number(ing.quantity) || 1,
+                unit: ing.unit?.trim() || undefined,
+                ingredient_id: ing.ingredient_id,
+            };
+        });
 
     const payload: Record<string, unknown> = {
         meal_name: recipe.meal_name?.trim(),

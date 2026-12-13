@@ -26,6 +26,9 @@ function fromDto(dto: ShoppingListItemDto): ShoppingListItem {
         name: String(flat.name ?? details.name ?? ''),
         quantity: Number(flat.quantity ?? details.quantity ?? 0),
         unit: String(flat.unit ?? details.unit ?? ''),
+        ...(readNote(flat.amount_note ?? details.amount_note) !== undefined
+            ? { amount_note: readNote(flat.amount_note ?? details.amount_note) }
+            : {}),
         checked: Boolean(flat.checked ?? details.checked ?? false),
         synced_to_pantry: Boolean(synced),
         ingredient_id:
@@ -56,6 +59,10 @@ function fromDto(dto: ShoppingListItemDto): ShoppingListItem {
     };
 }
 
+function readNote(raw: unknown): string | undefined {
+    return typeof raw === 'string' && raw.trim() ? raw.trim() : undefined;
+}
+
 function readVersion(raw: unknown): number | undefined {
     if (typeof raw === 'number' && Number.isInteger(raw) && raw >= 0) return raw;
     if (typeof raw === 'string' && /^\d+$/.test(raw)) return Number(raw);
@@ -72,6 +79,7 @@ export function toRequestPayload(data: Partial<ShoppingListItem>, expectedVersio
     const details: {
         quantity?: number;
         unit?: string;
+        amount_note?: string;
         checked?: boolean;
         version?: number;
     } = {};
@@ -79,6 +87,7 @@ export function toRequestPayload(data: Partial<ShoppingListItem>, expectedVersio
         name?: string;
         quantity?: number;
         unit?: string;
+        amount_note?: string;
         checked?: boolean;
         version?: number;
         details: typeof details;
@@ -92,6 +101,10 @@ export function toRequestPayload(data: Partial<ShoppingListItem>, expectedVersio
     if (data.unit !== undefined) {
         body.unit = data.unit;
         details.unit = data.unit;
+    }
+    if (data.amount_note !== undefined) {
+        body.amount_note = data.amount_note;
+        details.amount_note = data.amount_note;
     }
     if (data.checked !== undefined) {
         body.checked = data.checked;

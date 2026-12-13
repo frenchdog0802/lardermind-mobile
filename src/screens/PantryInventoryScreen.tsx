@@ -205,7 +205,7 @@ export default function PantryInventoryScreen() {
                     {showDropdown && (
                         <View className="border border-line rounded-lg mb-2 bg-linen">
                             {searchLoading ? (
-                                <Text className="p-3 text-center">Loading...</Text>
+                                <Text className="p-3 text-center">{t('common.loading')}</Text>
                             ) : (
                                 filteredIngredients.map(i => (
                                     <TouchableOpacity

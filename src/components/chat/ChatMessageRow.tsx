@@ -8,6 +8,7 @@ import {
   TextInput,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { resolveAmount } from '../../utils/amountNote';
 import ChatMessageContent from '../ChatMessageContent';
 import type { ChatResponseType } from '../../api/chat';
 import { colors } from '../../theme/tokens';
@@ -26,7 +27,7 @@ export type ChatCardData = {
   steps?: string[];
   sourceUrl?: string;
   itemsAdded?: number;
-  items?: Array<{ name: string; quantity?: string | number; unit?: string }>;
+  items?: Array<{ name: string; quantity?: string | number; unit?: string; amount_note?: string }>;
   mealPlanId?: string;
   mealType?: string;
   servingDate?: string;
@@ -361,7 +362,10 @@ function ChatMessageRowComponent({
             <View className="flex-row flex-wrap gap-2 mb-3">
               {(item.cardData.items ?? []).map((shoppingItem, index) => (
                 <View key={`${shoppingItem.name}-${index}`} className="bg-sage px-2 py-1 rounded-full">
-                  <Text className="text-herb-deep text-xs">{shoppingItem.name}</Text>
+                  <Text className="text-herb-deep text-xs">
+                    {resolveAmount(shoppingItem).name}
+                    {resolveAmount(shoppingItem).note ? ` · ${resolveAmount(shoppingItem).note}` : ''}
+                  </Text>
                 </View>
               ))}
             </View>

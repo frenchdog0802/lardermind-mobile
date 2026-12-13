@@ -68,6 +68,8 @@ export interface Recipe {
         name: string;
         quantity: number;
         unit: string;
+        /** Vague amount text ("少許", "a pinch"); quantity is 0 and unit '' when set. */
+        amount_note?: string;
         ingredient_id?: string;
         unit_kind?: string;
         base_unit?: string;
@@ -84,6 +86,8 @@ export type ShoppingListItem = {
     name: string;
     quantity: number;
     unit: string;
+    /** Vague amount text; quantity is 0 and unit '' when set. */
+    amount_note?: string;
     checked: boolean;
     /** True when quantity has been merged into pantry via batch sync. */
     synced_to_pantry?: boolean;
@@ -173,6 +177,7 @@ export interface RecipeSuggestion {
         name: string;
         quantity: number;
         unit: string;
+        amount_note?: string;
     }[];
     instructions: string[];
     cookTime?: number;

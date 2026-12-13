@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { useTranslation } from 'react-i18next';
+import { isVagueAmount, resolveAmount } from '../utils/amountNote';
 import { Calendar as RNCalendar } from 'react-native-calendars';
 import {
     ChevronLeft,
@@ -825,12 +826,14 @@ export default function CalendarScreen() {
                         <ScrollView className="px-4 py-4">
                             {(selectedRecipeDetail?.ingredients?.length ?? 0) > 0 ? (
                                 <View className="mb-6">
-                                    <Text className="text-lg font-semibold text-ink mb-3">Ingredients</Text>
+                                    <Text className="text-lg font-semibold text-ink mb-3">{t('recipes.ingredients')}</Text>
                                     {selectedRecipeDetail!.ingredients.map((ing, index) => (
                                         <View key={index} className="flex-row justify-between py-2 border-b border-line">
-                                            <Text className="text-ink capitalize flex-1">{ing.name}</Text>
+                                            <Text className="text-ink capitalize flex-1">{resolveAmount(ing).name}</Text>
                                             <Text className="text-muted">
-                                                {ing.quantity} {ing.unit}
+                                                {isVagueAmount(ing)
+                                                    ? resolveAmount(ing).note
+                                                    : `${ing.quantity} ${ing.unit}`}
                                             </Text>
                                         </View>
                                     ))}
@@ -840,7 +843,7 @@ export default function CalendarScreen() {
                             )}
 
                             <View className="mb-8">
-                                <Text className="text-lg font-semibold text-ink mb-3">Instructions</Text>
+                                <Text className="text-lg font-semibold text-ink mb-3">{t('recipes.instructions')}</Text>
                                 {(selectedRecipeDetail?.instructions?.length ?? 0) > 0 ? (
                                     selectedRecipeDetail!.instructions.map((step, index) => (
                                         <View key={index} className="flex-row mb-3">

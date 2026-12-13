@@ -14,6 +14,7 @@ export type ShoppingListMutationPayload = {
   name?: string;
   quantity?: number;
   unit?: string;
+  amount_note?: string;
   checked?: boolean;
 };
 

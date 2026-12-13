@@ -67,7 +67,7 @@ interface ResponseCardData {
     steps?: string[];
     sourceUrl?: string;
     itemsAdded?: number;
-    items?: Array<{ name: string; quantity?: string | number; unit?: string }>;
+    items?: Array<{ name: string; quantity?: string | number; unit?: string; amount_note?: string }>;
     mealPlanId?: string;
     mealType?: string;
     servingDate?: string;

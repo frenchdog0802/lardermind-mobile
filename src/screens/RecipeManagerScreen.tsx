@@ -40,6 +40,7 @@ import AppHeader from '../components/AppHeader';
 import { QuantityLabel } from '../components/UnitSelect';
 import type { MeasurementSystem } from '../utils/units';
 import { kindOf } from '../utils/units';
+import { isVagueAmount, resolveAmount } from '../utils/amountNote';
 
 import { Recipe, Folder } from '../types';
 import { normalizeRecipe, usePantry } from '../contexts/pantryContext';
@@ -330,7 +331,7 @@ export default function RecipeManagerScreen() {
     const patchIngredient = useCallback((
         recipeIngredients: RecipeIngredient[],
         index: number,
-        field: 'name' | 'quantity' | 'unit',
+        field: 'name' | 'quantity' | 'unit' | 'amount_note',
         value: string,
     ): RecipeIngredient[] => {
         const updated = [...recipeIngredients];
@@ -338,6 +339,12 @@ export default function RecipeManagerScreen() {
 
         if (field === 'quantity') {
             updated[index] = { ...current, quantity: parseFloat(value) || 0 };
+            return updated;
+        }
+
+        if (field === 'amount_note') {
+            // Vague amount: keep quantity 0 and unit '' so it never becomes "0 pcs".
+            updated[index] = { ...current, amount_note: value, quantity: 0, unit: '' };
             return updated;
         }
 
@@ -378,7 +385,7 @@ export default function RecipeManagerScreen() {
     );
 
     const handleUpdateNewIngredient = useCallback(
-        (index: number, field: 'name' | 'quantity' | 'unit', value: string) => {
+        (index: number, field: 'name' | 'quantity' | 'unit' | 'amount_note', value: string) => {
             setNewRecipe((prev) => ({
                 ...prev,
                 ingredients: patchIngredient(prev.ingredients || [], index, field, value),
@@ -388,7 +395,7 @@ export default function RecipeManagerScreen() {
     );
 
     const handleUpdateSelectedIngredient = useCallback(
-        (index: number, field: 'name' | 'quantity' | 'unit', value: string) => {
+        (index: number, field: 'name' | 'quantity' | 'unit' | 'amount_note', value: string) => {
             setSelectedRecipe((prev) => {
                 if (!prev) return prev;
                 return {
@@ -948,7 +955,7 @@ export default function RecipeManagerScreen() {
                                     {uploadingImage ? (
                                         <View className="mb-4 py-8 items-center bg-linen rounded-xl border border-line">
                                             <ActivityIndicator color={colors.herb} />
-                                            <Text className="text-muted mt-2">Uploading…</Text>
+                                            <Text className="text-muted mt-2">{t('common.uploading')}</Text>
                                         </View>
                                     ) : selectedRecipe.image?.url ? (
                                         <View className="relative mb-4">
@@ -1066,11 +1073,13 @@ export default function RecipeManagerScreen() {
                                     ) : null}
 
                                     <View className="border-t border-b border-line py-4">
-                                        <Text className="font-medium text-ink mb-2">Ingredients</Text>
+                                        <Text className="font-medium text-ink mb-2">{t('recipes.ingredients')}</Text>
                                         {(selectedRecipe.ingredients || []).map((item, index) => (
                                             <View key={index} className="flex-row justify-between py-2">
-                                                <Text className="text-ink capitalize">{item.name}</Text>
-                                                {Number(item.quantity) > 0 ? (
+                                                <Text className="text-ink capitalize">{resolveAmount(item).name}</Text>
+                                                {isVagueAmount(item) ? (
+                                                    <Text style={{ color: colors.muted }}>{resolveAmount(item).note}</Text>
+                                                ) : Number(item.quantity) > 0 ? (
                                                 <QuantityLabel
                                                     quantity={Number(item.quantity)}
                                                     unit={item.unit}
@@ -1087,7 +1096,7 @@ export default function RecipeManagerScreen() {
 
                                     {(selectedRecipe.instructions?.length ?? 0) > 0 && (
                                         <View className="border-b border-line py-4">
-                                            <Text className="font-medium text-ink mb-2">Instructions</Text>
+                                            <Text className="font-medium text-ink mb-2">{t('recipes.instructions')}</Text>
                                             {selectedRecipe.instructions.map((step, index) => (
                                                 <View key={index} className="flex-row mb-3">
                                                     <View className="w-6 h-6 rounded-full bg-sage items-center justify-center mr-3 mt-0.5">
@@ -1146,7 +1155,7 @@ export default function RecipeManagerScreen() {
                             {uploadingImage ? (
                                 <View className="mb-4 py-8 items-center bg-linen rounded-xl border border-line">
                                     <ActivityIndicator color={colors.herb} />
-                                    <Text className="text-muted mt-2">Uploading…</Text>
+                                    <Text className="text-muted mt-2">{t('common.uploading')}</Text>
                                 </View>
                             ) : newRecipe.image?.url ? (
                                 <View className="relative mb-4">
