@@ -46,7 +46,7 @@ import { Recipe, Folder } from '../types';
 import { normalizeRecipe, usePantry } from '../contexts/pantryContext';
 import { CachedImage } from '../components/ui/CachedImage';
 import { SkeletonList } from '../components/ui/Skeleton';
-import { withUncategorizedFolder, filterRecipes, countRecipesByFolder, VIRTUAL_UNCATEGORIZED_ID } from '../utils/recipeFolders';
+import { withUncategorizedFolder, filterRecipes, countRecipesByFolder, folderLabel, VIRTUAL_UNCATEGORIZED_ID } from '../utils/recipeFolders';
 import { FolderRow, RecipeRow } from '../components/recipes/RecipeListRows';
 import {
     RecipeIngredientRow,
@@ -745,7 +745,7 @@ export default function RecipeManagerScreen() {
                             }`}
                         >
                             <Text className={selected ? 'text-white font-medium' : 'text-ink'}>
-                                {folder.name}
+                                {folderLabel(folder, t)}
                             </Text>
                         </TouchableOpacity>
                     );
@@ -823,7 +823,7 @@ export default function RecipeManagerScreen() {
                         {currentFolder && (
                             <>
                                 <ChevronRightIcon size={16} color={colors.muted} />
-                                <Text className="text-ink font-medium ml-1">{currentFolder.name}</Text>
+                                <Text className="text-ink font-medium ml-1">{folderLabel(currentFolder, t)}</Text>
                             </>
                         )}
                     </View>

@@ -117,8 +117,7 @@ export function serializeRecipePayload(recipe: Partial<Recipe>): Record<string, 
             const note = ing.amount_note?.trim();
             if (note && !(Number(ing.quantity) > 0)) {
                 // Vague amount: clean name + note, quantity 0, unit ''.
-                const split = splitNameNote(ing.name);
-                const name = split.note === note ? split.name : ing.name.trim();
+                const name = splitNameNote(ing.name).name;
                 return {
                     name,
                     quantity: 0,

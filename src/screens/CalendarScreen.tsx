@@ -190,24 +190,22 @@ export default function CalendarScreen() {
             if (shortages.length > 0) {
                 const summary = shortages
                     .slice(0, 3)
-                    .map((s) => `${s.name} (had ${s.available}${s.unit}, needed ${s.needed}${s.unit})`)
-                    .join('\n');
-                Alert.alert(
-                    'Marked cooked - pantry shortfall',
-                    `Pantry was updated (clamped at 0).\n\n${summary}\n\nYou can adjust stock in Pantry.`
-                );
+                    .map((sh) => resolveAmount(sh).name)
+                    .join(', ');
+                const extra = shortages.length > 3 ? t('calendar.andMore', { count: shortages.length - 3 }) : '';
+                Alert.alert(t('calendar.markCooked'), t('calendar.shortage', { summary, extra }));
             } else {
-                Alert.alert('Marked cooked', `${item.meal_name} - pantry updated.`);
+                Alert.alert(t('calendar.markCooked'), t('calendar.confirmed', { name: item.meal_name }));
             }
         }
-    }, [confirmMealPlan]);
+    }, [confirmMealPlan, t]);
 
     const handleSkipMeal = useCallback(async (item: MealPlan) => {
         const response = await skipMealPlan(item.id);
         if (response.success) {
-            Alert.alert("Didn't cook", `${item.meal_name} - no pantry change.`);
+            Alert.alert(t('calendar.didntCook'), t('calendar.skipped', { name: item.meal_name }));
         }
-    }, [skipMealPlan]);
+    }, [skipMealPlan, t]);
 
     const expandedKey = useMemo(
         () =>
@@ -839,7 +837,7 @@ export default function CalendarScreen() {
                                     ))}
                                 </View>
                             ) : (
-                                <Text className="text-muted mb-6">No ingredients listed for this recipe.</Text>
+                                <Text className="text-muted mb-6">{t('calendar.noIngredients')}</Text>
                             )}
 
                             <View className="mb-8">

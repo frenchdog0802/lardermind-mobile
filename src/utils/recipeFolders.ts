@@ -7,6 +7,11 @@ export const VIRTUAL_UNCATEGORIZED_ID = '__uncategorized__';
 const isUncategorizedName = (name?: string) =>
   (name ?? '').trim().toLowerCase() === UNCATEGORIZED_NAME.toLowerCase();
 
+/** Localized display label; only the default Uncategorized folder is translated. */
+export function folderLabel(folder: Pick<Folder, 'name'>, t: (key: string) => string): string {
+  return isUncategorizedName(folder.name) ? t('recipes.uncategorized') : folder.name;
+}
+
 /** Folders to show: real folders, plus a virtual Uncategorized group if none exists. */
 export function withUncategorizedFolder(folders: Folder[]): Folder[] {
   if (folders.some((f) => isUncategorizedName(f.name))) return folders;

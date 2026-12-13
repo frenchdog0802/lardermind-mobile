@@ -197,6 +197,7 @@
     "nameSaveError": "無法儲存名稱，請檢查網路連線後再試一次。"
   },
   "calendar": {
+    "noIngredients": "此食譜沒有列出食材。",
     "title": "烹飪行事曆",
     "addRecipe": "新增食譜",
     "addMeal": "新增餐點",
@@ -305,6 +306,8 @@
     "syncToPantryOffline": "需連線才能將項目加入庫存"
   },
   "recipes": {
+    "recipeCount": "{{count}} 道食譜",
+    "uncategorized": "未分類",
     "title": "食譜管理",
     "categories": "分類",
     "folder": "資料夾",

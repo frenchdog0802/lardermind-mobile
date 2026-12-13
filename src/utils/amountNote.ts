@@ -13,14 +13,22 @@ export type AmountLike = {
   amount_note?: string | null;
 };
 
-/** Split a legacy "name（note）" suffix. Returns the input name when none is found. */
+/**
+ * Split legacy trailing "（note）" suffixes. Strips ALL repeated trailing groups
+ * (e.g. "pepper（少許） (0)"), drops bare "0" groups, and is idempotent.
+ * Returns the input name when none is found.
+ */
 export function splitNameNote(rawName: string): { name: string; note?: string } {
-  const text = String(rawName ?? '').trim();
-  const m = TRAILING_NOTE.exec(text);
-  if (m && m[1].trim() && m[2].trim()) {
-    return { name: m[1].trim(), note: m[2].trim() };
+  let text = String(rawName ?? '').trim();
+  let note: string | undefined;
+  for (;;) {
+    const m = TRAILING_NOTE.exec(text);
+    if (!m || !m[1].trim() || !m[2].trim()) break;
+    text = m[1].trim();
+    const inner = m[2].trim();
+    if (inner !== '0' && note === undefined) note = inner;
   }
-  return { name: text };
+  return note !== undefined ? { name: text, note } : { name: text };
 }
 
 /** Clean name + note for display and save; explicit amount_note wins over a name suffix. */
@@ -29,9 +37,9 @@ export function resolveAmount(item: AmountLike): { name: string; note: string } 
   const qty = Number(item.quantity);
   const noQty = !Number.isFinite(qty) || qty <= 0;
   const split = splitNameNote(item.name ?? '');
-  // Only strip a suffix when the amount is vague, so "Salt (fine)" with a real quantity is untouched.
-  if (explicit) return { name: split.note ? split.name : (item.name ?? '').trim(), note: explicit };
-  if (split.note && noQty) return { name: split.name, note: split.note };
+  // Only strip suffixes when the amount is vague, so "Salt (fine)" with a real quantity is untouched.
+  if (explicit) return { name: split.name, note: explicit };
+  if (noQty) return { name: split.name, note: split.note ?? '' };
   return { name: (item.name ?? '').trim(), note: '' };
 }
 

@@ -197,6 +197,7 @@
     "nameSaveError": "Could not save your name. Please check your connection and try again."
   },
   "calendar": {
+    "noIngredients": "No ingredients listed for this recipe.",
     "title": "Cooking Calendar",
     "addRecipe": "Add Recipe",
     "addMeal": "Add meal",
@@ -305,6 +306,8 @@
     "syncToPantryOffline": "Connect to the internet to add items to pantry"
   },
   "recipes": {
+    "recipeCount": "{{count}} recipes",
+    "uncategorized": "Uncategorized",
     "title": "Recipe Manager",
     "categories": "Categories",
     "folder": "Folder",

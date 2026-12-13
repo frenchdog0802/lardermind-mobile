@@ -33,3 +33,13 @@ describe('amountNote', () => {
         ]);
     });
 });
+
+describe('amountNote repeated suffixes', () => {
+    it('strips repeated and zero suffixes idempotently', () => {
+        const once = resolveAmount({ name: 'black pepper（少許） (0)', quantity: 0, unit: '' });
+        expect(once).toEqual({ name: 'black pepper', note: '少許' });
+        expect(resolveAmount({ name: once.name, quantity: 0, amount_note: once.note })).toEqual(once);
+        expect(resolveAmount({ name: 'salt (a pinch) (a pinch)', quantity: 0 })).toEqual({ name: 'salt', note: 'a pinch' });
+        expect(resolveAmount({ name: 'salt (0)', quantity: 0, amount_note: 'to taste' })).toEqual({ name: 'salt', note: 'to taste' });
+    });
+});
