@@ -142,6 +142,7 @@
     "resetSuccess": "Your password has been reset. You can now sign in with your new password."
   },
   "settings": {
+    "version": "Version {{stamp}}",
     "title": "Settings",
     "profile": "Profile",
     "preferences": "Preferences",
@@ -213,6 +214,12 @@
     "recipeAdded": "Recipe added to calendar!",
     "confirmed": "Marked cooked: {{name}}. Pantry updated.",
     "skipped": "Marked didn't cook: {{name}}. No pantry change.",
+    "bannerNeed": "Need ({{count}})",
+    "bannerOnList": "Already on your list ({{count}})",
+    "bannerToTaste": "To taste ({{count}})",
+    "addMissing": "Add missing to shopping list",
+    "alreadyListed": "already {{label}} on your list",
+    "stillMissing": "Missing: {{items}}",
     "shortage": "Marked cooked, but pantry was short. Need: {{summary}}{{extra}}.",
     "andMore": " and {{count}} more",
     "onListSummary": "Already on your shopping list: {{summary}}{{extra}}.",
@@ -306,6 +313,13 @@
     "unit": "Unit",
     "syncToPantryOffline": "Connect to the internet to add items to pantry"
   },
+  "folders": {
+    "uncategorized": "Uncategorized",
+    "favorites": "Favorites",
+    "breakfast": "Breakfast",
+    "lunch": "Lunch",
+    "dinner": "Dinner"
+  },
   "recipes": {
     "recipeCount": "{{count}} recipes",
     "uncategorized": "Uncategorized",
@@ -337,6 +351,9 @@
     "ingredients": "Ingredients",
     "instructions": "Instructions",
     "preferencesSaved": "Preferences saved",
+    "matchPercent": "{{pct}}% match",
+    "ifStaples": "if staples",
+    "cookable": "cookable",
     "mealSuggestions": "Meal suggestions",
     "defineUnitTitle": "Set unit conversion",
     "defineUnitSaved": "Saved",

@@ -75,7 +75,7 @@ interface ResponseCardData {
     meals?: Array<{ meal_name?: string; serving_date?: string; meal_type?: string }>;
     mergedGroups?: number;
     removedDuplicates?: number;
-    suggestions?: Array<{ recipeId?: string; recipeName?: string; matchScore?: number }>;
+    suggestions?: Array<{ recipeId?: string; recipeName?: string; matchScore?: number | null }>;
     actionCount?: number;
     actions?: Array<Record<string, unknown>>;
     message?: string;

@@ -57,6 +57,8 @@ export interface Folder {
     id: string;
     name: string;
     icon: string;
+    /** Set by the backend for the five default folders; null for user folders. */
+    system_key?: 'uncategorized' | 'favorites' | 'breakfast' | 'lunch' | 'dinner' | null;
 }
 
 export interface Recipe {
@@ -190,4 +192,69 @@ export interface RecipeSuggestion {
     difficulty?: string;
     image?: string;
     savedAt?: number;
+}
+
+
+// ---- Calendar availability (backend-computed banner; clients only render it) ----
+export interface BannerItem {
+    key: string;
+    name: string;
+    displayName: string;
+    quantity: number | null;
+    unit: string;
+    quantityLabel: string;
+    amount_note?: string;
+    listed?: { name: string; quantity: number; unit: string };
+    listedLabel?: string;
+    firstDate: string;
+    mealIds: string[];
+}
+
+export interface WeekBanner {
+    need: BannerItem[];
+    onList: BannerItem[];
+    toTaste: BannerItem[];
+    needCount: number;
+    onListCount: number;
+    toTasteCount: number;
+}
+
+export interface AvailabilityShortage {
+    key: string;
+    name: string;
+    displayName: string;
+    quantityLabel: string;
+    needed: number;
+    available: number;
+    unit: string;
+    onShoppingList: boolean;
+    stillNeeded: number;
+    shoppingListQuantity?: number;
+    shoppingListUnit?: string;
+    amount_note?: string;
+    vague?: boolean;
+}
+
+export interface MealAvailability {
+    meal_plan_id: string;
+    serving_date: string;
+    meal_name: string;
+    meal_type: string;
+    recipe_id?: string;
+    status: 'ok' | 'short' | 'unknown';
+    shortages: AvailabilityShortage[];
+    toTaste: AvailabilityShortage[];
+}
+
+export interface WeekAvailability {
+    banner: WeekBanner;
+    version: string;
+    meals: MealAvailability[];
+}
+
+export interface ShortagesToShoppingResult {
+    addedCount: number;
+    totalCount: number;
+    skipped: Array<{ name: string; reason: string; meal_name?: string }>;
+    availability: WeekAvailability;
 }

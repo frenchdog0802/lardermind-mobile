@@ -108,14 +108,6 @@ export function mergeRecipeFromApi(
     };
 }
 
-/** Split multi-line instruction text into steps (\n or \r\n), trimmed, empties dropped. */
-export function parseInstructionSteps(text: string): string[] {
-    return text
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean);
-}
-
 /** Backend expects instructions as a single string and flat image_url. */
 export function serializeRecipePayload(recipe: Partial<Recipe>): Record<string, unknown> {
     const instructions = recipe.instructions;
@@ -144,9 +136,8 @@ export function serializeRecipePayload(recipe: Partial<Recipe>): Record<string, 
 
     const payload: Record<string, unknown> = {
         meal_name: recipe.meal_name?.trim(),
-        instructions: Array.isArray(instructions)
-            ? instructions.flatMap((s) => parseInstructionSteps(String(s ?? ''))).join('\n')
-            : parseInstructionSteps(instructions ?? '').join('\n'),
+        // Sent unchanged: the backend is the only place that splits steps.
+        instructions: Array.isArray(instructions) ? instructions.map((s) => String(s ?? '')).join('\n') : (instructions ?? ''),
         ingredients,
     };
 

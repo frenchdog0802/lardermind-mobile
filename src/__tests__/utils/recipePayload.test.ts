@@ -93,24 +93,18 @@ describe('applyCatalogIngredient', () => {
     });
 });
 
-describe('multi-line instructions', () => {
-    const { parseInstructionSteps, serializeRecipePayload: ser } = require('../../utils/recipePayload');
-    it('splits on \\n and \\r\\n, trims, drops empties', () => {
-        expect(parseInstructionSteps('  Boil water\r\n\r\nAdd pasta \n\n Drain  ')).toEqual([
-            'Boil water',
-            'Add pasta',
-            'Drain',
-        ]);
-    });
-    it('serializes steps on separate lines, never joined with empty string', () => {
+describe('instructions are sent unchanged', () => {
+    const { serializeRecipePayload: ser } = require('../../utils/recipePayload');
+    it('joins textarea lines with \\n without trimming or dropping anything', () => {
         const out = ser({
             meal_name: 'x',
             ingredients: [],
-            instructions: ['Boil water', '', ' Add pasta\r\nDrain '],
+            instructions: ['Boil water', '', ' Add pasta ', 'Drain'],
         });
-        expect(out.instructions).toBe('Boil water\nAdd pasta\nDrain');
+        expect(out.instructions).toBe('Boil water\n\n Add pasta \nDrain');
     });
-    it('accepts a raw string', () => {
-        expect(ser({ meal_name: 'x', instructions: 'a\r\nb' as any }).instructions).toBe('a\nb');
+    it('passes a raw string (even "1. a 2. b") through untouched', () => {
+        expect(ser({ meal_name: 'x', instructions: 'a\r\nb' as any }).instructions).toBe('a\r\nb');
+        expect(ser({ meal_name: 'x', instructions: '1. a 2. b 3. c' as any }).instructions).toBe('1. a 2. b 3. c');
     });
 });

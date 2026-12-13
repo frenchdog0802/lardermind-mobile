@@ -57,7 +57,6 @@ import {
     applyCatalogIngredient,
     createEmptyRecipeForm,
     findCatalogIngredient,
-    parseInstructionSteps,
 } from '../utils/recipePayload';
 
 // ============================================================================
@@ -453,7 +452,7 @@ export default function RecipeManagerScreen() {
                 const targetFolderId = selectedRecipe.folder_id || currentFolder?.id || '';
                 const editedSnapshot = normalizeRecipe({
                     ...selectedRecipe,
-                    instructions: parseInstructionSteps((selectedRecipe.instructions || []).join('\n')),
+                    instructions: selectedRecipe.instructions || [],
                     ingredients: validIngredients,
                 });
 
@@ -469,7 +468,7 @@ export default function RecipeManagerScreen() {
                     meal_name: newRecipe.meal_name!.trim(),
                     folder_id: targetFolderId,
                     ingredients: validIngredients,
-                    instructions: parseInstructionSteps((newRecipe.instructions || []).join('\n')),
+                    instructions: newRecipe.instructions || [],
                     image: newRecipe.image || null,
                 });
 

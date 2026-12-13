@@ -38,7 +38,7 @@ export type ChatCardData = {
   suggestions?: Array<{
     recipeId?: string;
     recipeName?: string;
-    matchScore?: number;
+    matchScore?: number | null;
     cookStatus?: string;
     /** Legacy backend field; prefer recipeName */
     meal_name?: string;
@@ -409,20 +409,20 @@ function ChatMessageRowComponent({
 
         {item.type === 'meal_suggestions' && item.cardData ? (
           <View className="mt-3 bg-linen rounded-xl p-4 border border-line">
-            <Text className="font-medium text-ink mb-2">Meal suggestions</Text>
+            <Text className="font-medium text-ink mb-2">{t('ai.mealSuggestions')}</Text>
             {(item.cardData.suggestions ?? []).map((s, index) => {
               const name = s.recipeName ?? s.meal_name;
               const pct = s.matchScore;
               const status =
                 s.cookStatus === 'conditionally_cookable'
-                  ? ' · if staples'
+                  ? ` · ${t('ai.ifStaples')}`
                   : s.cookStatus === 'cookable'
-                    ? ' · cookable'
+                    ? ` · ${t('ai.cookable')}`
                     : '';
               return (
               <Text key={index} className="text-sm text-muted">
                 {name}
-                {pct ? ` - ${pct}% match` : ''}
+                {typeof pct === 'number' && pct > 0 ? ` - ${t('ai.matchPercent', { pct: Math.round(pct) })}` : ''}
                 {status}
               </Text>
               );

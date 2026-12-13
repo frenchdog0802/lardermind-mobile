@@ -16,7 +16,14 @@ const DEFAULT_FOLDER_KEYS: Record<string, string> = {
 };
 
 /** Localized display label; only the default folders are translated (custom names untouched). */
-export function folderLabel(folder: Pick<Folder, 'name'>, t: (key: string) => string): string {
+export function folderLabel(
+  folder: Pick<Folder, 'name'> & { system_key?: string | null },
+  t: (key: string) => string,
+): string {
+  // Backend system_key wins; fall back to matching the seeded English name for older payloads.
+  if (folder.system_key && folder.system_key in DEFAULT_FOLDER_KEYS) {
+    return t(`folders.${folder.system_key}`);
+  }
   const key = DEFAULT_FOLDER_KEYS[(folder.name ?? '').trim().toLowerCase()];
   return key ? t(key) : folder.name;
 }

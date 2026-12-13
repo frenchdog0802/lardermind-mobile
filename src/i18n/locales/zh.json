@@ -142,6 +142,7 @@
     "resetSuccess": "你的密碼已重設，現在可以使用新密碼登入。"
   },
   "settings": {
+    "version": "版本 {{stamp}}",
     "title": "設定",
     "profile": "個人資料",
     "preferences": "偏好",
@@ -213,6 +214,12 @@
     "recipeAdded": "已將食譜加入行事曆！",
     "confirmed": "已標記烹調：{{name}}。食材庫已更新。",
     "skipped": "已標記沒做：{{name}}。食材庫未變更。",
+    "bannerNeed": "需要購買（{{count}}）",
+    "bannerOnList": "已在購物清單（{{count}}）",
+    "bannerToTaste": "適量調味（{{count}}）",
+    "addMissing": "將缺少的食材加入購物清單",
+    "alreadyListed": "清單上已有 {{label}}",
+    "stillMissing": "還缺：{{items}}",
     "shortage": "已標記烹調，但食材不足。需要：{{summary}}{{extra}}。",
     "andMore": " 及其他 {{count}} 項",
     "onListSummary": "已在購物清單中：{{summary}}{{extra}}。",
@@ -306,6 +313,13 @@
     "unit": "單位",
     "syncToPantryOffline": "需連線才能將項目加入庫存"
   },
+  "folders": {
+    "uncategorized": "未分類",
+    "favorites": "我的最愛",
+    "breakfast": "早餐",
+    "lunch": "午餐",
+    "dinner": "晚餐"
+  },
   "recipes": {
     "recipeCount": "{{count}} 道食譜",
     "uncategorized": "未分類",
@@ -337,6 +351,9 @@
     "ingredients": "食材",
     "instructions": "作法",
     "preferencesSaved": "偏好已儲存",
+    "matchPercent": "符合 {{pct}}%",
+    "ifStaples": "需基本調味料",
+    "cookable": "可烹調",
     "mealSuggestions": "餐點建議",
     "defineUnitTitle": "設定單位換算",
     "defineUnitSaved": "已儲存",
