@@ -309,6 +309,10 @@
   "recipes": {
     "recipeCount": "{{count}} 道食譜",
     "uncategorized": "未分類",
+    "folderFavorites": "我的最愛",
+    "folderBreakfast": "早餐",
+    "folderLunch": "午餐",
+    "folderDinner": "晚餐",
     "title": "食譜管理",
     "categories": "分類",
     "folder": "資料夾",

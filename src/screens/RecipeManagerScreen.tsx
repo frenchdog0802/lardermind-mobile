@@ -37,7 +37,6 @@ import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/nativ
 import * as ImagePicker from 'expo-image-picker';
 import { imageUploadApi } from '../api/imageUpload';
 import AppHeader from '../components/AppHeader';
-import { QuantityLabel } from '../components/UnitSelect';
 import type { MeasurementSystem } from '../utils/units';
 import { kindOf } from '../utils/units';
 import { isVagueAmount, resolveAmount } from '../utils/amountNote';
@@ -58,6 +57,7 @@ import {
     applyCatalogIngredient,
     createEmptyRecipeForm,
     findCatalogIngredient,
+    parseInstructionSteps,
 } from '../utils/recipePayload';
 
 // ============================================================================
@@ -65,8 +65,6 @@ import {
 // ============================================================================
 
 // Default folders that always exist (created on backend if not present)
-const DEFAULT_FOLDER_NAMES = ['Uncategorized', 'Favorites', 'Breakfast', 'Lunch', 'Dinner'];
-
 export default function RecipeManagerScreen() {
     const { t } = useTranslation();
     const navigation = useNavigation();
@@ -455,6 +453,7 @@ export default function RecipeManagerScreen() {
                 const targetFolderId = selectedRecipe.folder_id || currentFolder?.id || '';
                 const editedSnapshot = normalizeRecipe({
                     ...selectedRecipe,
+                    instructions: parseInstructionSteps((selectedRecipe.instructions || []).join('\n')),
                     ingredients: validIngredients,
                 });
 
@@ -470,7 +469,7 @@ export default function RecipeManagerScreen() {
                     meal_name: newRecipe.meal_name!.trim(),
                     folder_id: targetFolderId,
                     ingredients: validIngredients,
-                    instructions: newRecipe.instructions || [],
+                    instructions: parseInstructionSteps((newRecipe.instructions || []).join('\n')),
                     image: newRecipe.image || null,
                 });
 
@@ -615,7 +614,9 @@ export default function RecipeManagerScreen() {
      * Handle instructions text change
      */
     const handleInstructionsChange = (text: string) => {
-        const instructionsArray = text.split('\n').filter(line => line.trim());
+        // Keep raw lines (incl. blank/trailing) so Enter works in the controlled input;
+        // serializeRecipePayload trims and drops empties on save.
+        const instructionsArray = text.split(/\r?\n/);
         if (isEditing && selectedRecipe) {
             setSelectedRecipe((prev) => (prev ? { ...prev, instructions: instructionsArray } : prev));
         } else {
@@ -1080,15 +1081,9 @@ export default function RecipeManagerScreen() {
                                                 {isVagueAmount(item) ? (
                                                     <Text style={{ color: colors.muted }}>{resolveAmount(item).note}</Text>
                                                 ) : Number(item.quantity) > 0 ? (
-                                                <QuantityLabel
-                                                    quantity={Number(item.quantity)}
-                                                    unit={item.unit}
-                                                    unitKind={item.unit_kind}
-                                                    baseUnit={item.base_unit}
-                                                    defaultDisplayUnit={item.default_display_unit}
-                                                    measurementSystem={measurementSystem}
-                                                    style={{ color: colors.muted }}
-                                                />
+                                                <Text style={{ color: colors.muted }}>
+                                                    {`${Number(item.quantity)} ${item.unit ?? ''}`.trim()}
+                                                </Text>
                                                 ) : null}
                                             </View>
                                         ))}

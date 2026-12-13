@@ -42,3 +42,13 @@ describe('plan prompt', () => {
     expect(localDateString(new Date(2026, 11, 12))).toBe('2026-12-12');
   });
 });
+
+describe('default folder labels', () => {
+    const { folderLabel: label } = require('../../utils/recipeFolders');
+    const t = (k: string) => `T:${k}`;
+    it('translates default folders only', () => {
+        expect(label({ name: 'Favorites' }, t)).toBe('T:recipes.folderFavorites');
+        expect(label({ name: 'dinner' }, t)).toBe('T:recipes.folderDinner');
+        expect(label({ name: 'My Soups' }, t)).toBe('My Soups');
+    });
+});

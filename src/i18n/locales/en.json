@@ -309,6 +309,10 @@
   "recipes": {
     "recipeCount": "{{count}} recipes",
     "uncategorized": "Uncategorized",
+    "folderFavorites": "Favorites",
+    "folderBreakfast": "Breakfast",
+    "folderLunch": "Lunch",
+    "folderDinner": "Dinner",
     "title": "Recipe Manager",
     "categories": "Categories",
     "folder": "Folder",

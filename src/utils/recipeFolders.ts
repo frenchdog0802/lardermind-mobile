@@ -7,9 +7,18 @@ export const VIRTUAL_UNCATEGORIZED_ID = '__uncategorized__';
 const isUncategorizedName = (name?: string) =>
   (name ?? '').trim().toLowerCase() === UNCATEGORIZED_NAME.toLowerCase();
 
-/** Localized display label; only the default Uncategorized folder is translated. */
+const DEFAULT_FOLDER_KEYS: Record<string, string> = {
+  uncategorized: 'recipes.uncategorized',
+  favorites: 'recipes.folderFavorites',
+  breakfast: 'recipes.folderBreakfast',
+  lunch: 'recipes.folderLunch',
+  dinner: 'recipes.folderDinner',
+};
+
+/** Localized display label; only the default folders are translated (custom names untouched). */
 export function folderLabel(folder: Pick<Folder, 'name'>, t: (key: string) => string): string {
-  return isUncategorizedName(folder.name) ? t('recipes.uncategorized') : folder.name;
+  const key = DEFAULT_FOLDER_KEYS[(folder.name ?? '').trim().toLowerCase()];
+  return key ? t(key) : folder.name;
 }
 
 /** Folders to show: real folders, plus a virtual Uncategorized group if none exists. */

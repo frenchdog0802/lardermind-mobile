@@ -92,3 +92,25 @@ describe('applyCatalogIngredient', () => {
         expect(row.unit).toBe('cup');
     });
 });
+
+describe('multi-line instructions', () => {
+    const { parseInstructionSteps, serializeRecipePayload: ser } = require('../../utils/recipePayload');
+    it('splits on \\n and \\r\\n, trims, drops empties', () => {
+        expect(parseInstructionSteps('  Boil water\r\n\r\nAdd pasta \n\n Drain  ')).toEqual([
+            'Boil water',
+            'Add pasta',
+            'Drain',
+        ]);
+    });
+    it('serializes steps on separate lines, never joined with empty string', () => {
+        const out = ser({
+            meal_name: 'x',
+            ingredients: [],
+            instructions: ['Boil water', '', ' Add pasta\r\nDrain '],
+        });
+        expect(out.instructions).toBe('Boil water\nAdd pasta\nDrain');
+    });
+    it('accepts a raw string', () => {
+        expect(ser({ meal_name: 'x', instructions: 'a\r\nb' as any }).instructions).toBe('a\nb');
+    });
+});

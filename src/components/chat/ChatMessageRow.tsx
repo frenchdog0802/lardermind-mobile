@@ -422,7 +422,7 @@ function ChatMessageRowComponent({
               return (
               <Text key={index} className="text-sm text-muted">
                 {name}
-                {pct != null ? ` - ${pct}% match` : ''}
+                {pct ? ` - ${pct}% match` : ''}
                 {status}
               </Text>
               );
