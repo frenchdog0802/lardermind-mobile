@@ -14,3 +14,12 @@ it('greets with the profile name, not the login first_name', () => {
   expect(getByText('home.welcomeBack:呆呆')).toBeTruthy();
   expect(queryByText(/家毓/)).toBeNull();
 });
+
+it('empty state is a scroll container so tall content cannot overlap header/composer', () => {
+  const { getByTestId } = render(<ChatEmptyState suggestedPrompts={['a']} onSelectPrompt={() => {}} />);
+  const el = getByTestId('chat-empty-state');
+  expect(el.type).toMatch(/ScrollView/);
+  const style = el.props.contentContainerStyle;
+  expect(style.flexGrow).toBe(1);
+  expect(el.props.keyboardShouldPersistTaps).toBe('handled');
+});

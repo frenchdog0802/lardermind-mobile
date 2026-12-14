@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     View,
     Text,
@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { useTranslation } from 'react-i18next';
+import { isVagueAmount, resolveAmount } from '../utils/amountNote';
 import { Calendar as RNCalendar } from 'react-native-calendars';
 import {
     ChevronLeft,
@@ -29,8 +30,10 @@ import {
 } from 'lucide-react-native';
 
 import { usePantry, normalizeRecipe } from '../contexts/pantryContext';
-import type { MealPlan, Recipe } from '../types';
+import type { MealPlan, Recipe, WeekAvailability } from '../types';
 import { recipeApi } from '../api/recipe';
+import { mealPlanApi } from '../api/mealPlan';
+import { WeekShortageBanner } from '../components/calendar/WeekShortageBanner';
 import AppHeader from '../components/AppHeader';
 import { DRAW_DISTANCE } from '../constants/listPerf';
 import { ErrorBanner } from '../components/ui/ErrorBanner';
@@ -38,7 +41,7 @@ import { useFocusRefresh } from '../hooks/useFocusRefresh';
 import { colors } from '../theme/tokens';
 
 export default function CalendarScreen() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const {
         mealPlan,
         recipes,
@@ -48,6 +51,7 @@ export default function CalendarScreen() {
         fetchAllRecipes,
         confirmMealPlan,
         skipMealPlan,
+        fetchAllShoppingListItems,
         errorByResource,
     } = usePantry();
 
@@ -138,6 +142,47 @@ export default function CalendarScreen() {
         return dates;
     }, [currentWeekStart]);
 
+    // Backend-computed availability for exactly the visible week. Refetched when the week or
+    // language changes and after our own mutations; never derived or classified on the client.
+    const weekFrom = formatDateString(weekDates[0]);
+    const weekTo = formatDateString(weekDates[6]);
+    const lang = (i18n.language || 'en').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+    const [availability, setAvailability] = useState<WeekAvailability | null>(null);
+    const [addingMissing, setAddingMissing] = useState(false);
+    const availabilityReq = useRef(0);
+
+    const loadAvailability = useCallback(async () => {
+        const req = ++availabilityReq.current;
+        try {
+            const res = await mealPlanApi.availability(weekFrom, weekTo, lang);
+            if (req === availabilityReq.current && res.success && res.data) setAvailability(res.data);
+        } catch (err) {
+            console.error('Failed to load availability:', err);
+        }
+    }, [weekFrom, weekTo, lang]);
+
+    useEffect(() => {
+        setAvailability(null);
+        void loadAvailability();
+    }, [loadAvailability]);
+
+    const handleAddMissing = useCallback(async () => {
+        if (addingMissing) return;
+        setAddingMissing(true);
+        try {
+            const res = await mealPlanApi.shortagesToShopping(weekFrom, weekTo, lang);
+            if (res.success && res.data?.availability) {
+                availabilityReq.current++; // drop any in-flight GET; this response is newer
+                setAvailability(res.data.availability);
+                void fetchAllShoppingListItems?.();
+            }
+        } catch (err) {
+            console.error('Failed to add missing items:', err);
+        } finally {
+            setAddingMissing(false);
+        }
+    }, [addingMissing, weekFrom, weekTo, lang, fetchAllShoppingListItems]);
+
     const handleAddMeal = async () => {
         if (!selectedRecipeId) return;
 
@@ -159,6 +204,7 @@ export default function CalendarScreen() {
                 setShowAddModal(false);
                 setSelectedRecipeId('');
                 setSearchQuery('');
+                void loadAvailability();
             }
         } catch (err) {
             console.error('Error adding meal plan:', err);
@@ -172,6 +218,7 @@ export default function CalendarScreen() {
             await deleteMealPlan(recipeToDelete.id);
             setShowDeleteConfirm(false);
             setRecipeToDelete(null);
+            void loadAvailability();
         } catch (err) {
             console.error('Error deleting meal plan:', err);
         }
@@ -187,26 +234,24 @@ export default function CalendarScreen() {
         if (response.success && response.data) {
             const shortages = response.data.shortages || [];
             if (shortages.length > 0) {
-                const summary = shortages
-                    .slice(0, 3)
-                    .map((s) => `${s.name} (had ${s.available}${s.unit}, needed ${s.needed}${s.unit})`)
-                    .join('\n');
-                Alert.alert(
-                    'Marked cooked - pantry shortfall',
-                    `Pantry was updated (clamped at 0).\n\n${summary}\n\nYou can adjust stock in Pantry.`
-                );
+                // Plain list of what the pantry lacked; list/need classification comes from the banner.
+                const names = shortages.slice(0, 3).map((s) => s.name).join(', ');
+                const extra = shortages.length > 3 ? t('calendar.andMore', { count: shortages.length - 3 }) : '';
+                Alert.alert(t('calendar.markCooked'), t('calendar.shortage', { summary: names, extra }));
             } else {
-                Alert.alert('Marked cooked', `${item.meal_name} - pantry updated.`);
+                Alert.alert(t('calendar.markCooked'), t('calendar.confirmed', { name: item.meal_name }));
             }
+            void loadAvailability();
         }
-    }, [confirmMealPlan]);
+    }, [confirmMealPlan, loadAvailability, t]);
 
     const handleSkipMeal = useCallback(async (item: MealPlan) => {
         const response = await skipMealPlan(item.id);
         if (response.success) {
-            Alert.alert("Didn't cook", `${item.meal_name} - no pantry change.`);
+            Alert.alert(t('calendar.didntCook'), t('calendar.skipped', { name: item.meal_name }));
+            void loadAvailability();
         }
-    }, [skipMealPlan]);
+    }, [skipMealPlan, loadAvailability, t]);
 
     const expandedKey = useMemo(
         () =>
@@ -309,6 +354,7 @@ export default function CalendarScreen() {
     const weekNavHeader = (
         <View className="mb-4">
             {emptyAndPendingBanner}
+            <WeekShortageBanner banner={availability?.banner} adding={addingMissing} onAddMissing={handleAddMissing} />
             <View className="flex-row justify-between items-center mb-4">
                 <TouchableOpacity
                     onPress={() => setCurrentWeekStart((d) => {
@@ -413,6 +459,19 @@ export default function CalendarScreen() {
                                     <View className="flex-1">
                                         <Text className="font-medium text-ink">{meal.meal_name}</Text>
                                         <Text className="text-xs text-muted capitalize">{meal.meal_type}</Text>
+                                        {(() => {
+                                            const missing = (availability?.meals ?? [])
+                                                .find((m) => m.meal_plan_id === meal.id)
+                                                ?.shortages.filter((sh) => !sh.onShoppingList) ?? [];
+                                            if (missing.length === 0) return null;
+                                            return (
+                                                <Text className="text-xs" style={{ color: colors.danger }} testID={`meal-missing-${meal.id}`}>
+                                                    {t('calendar.stillMissing', {
+                                                        items: missing.map((sh) => `${sh.displayName} ${sh.quantityLabel}`).join(', '),
+                                                    })}
+                                                </Text>
+                                            );
+                                        })()}
                                     </View>
                                 </View>
                                 <View className="flex-row items-center">
@@ -455,7 +514,7 @@ export default function CalendarScreen() {
                 </TouchableOpacity>
             </View>
         );
-    }, [planList, expandedDates, handleConfirmMeal, handleSkipMeal]);
+    }, [planList, expandedDates, handleConfirmMeal, handleSkipMeal, availability, t]);
 
     return (
         <View className="flex-1 bg-linen">
@@ -653,7 +712,7 @@ export default function CalendarScreen() {
                         keyExtractor={(date) => formatDateString(date)}
                         renderItem={renderWeekDay}
                         ListHeaderComponent={weekNavHeader}
-                        extraData={expandedKey}
+                        extraData={`${expandedKey}|${availability?.version ?? ''}`}
                         drawDistance={DRAW_DISTANCE}
                         contentContainerStyle={{ paddingBottom: 40 }}
                         refreshControl={
@@ -825,22 +884,24 @@ export default function CalendarScreen() {
                         <ScrollView className="px-4 py-4">
                             {(selectedRecipeDetail?.ingredients?.length ?? 0) > 0 ? (
                                 <View className="mb-6">
-                                    <Text className="text-lg font-semibold text-ink mb-3">Ingredients</Text>
+                                    <Text className="text-lg font-semibold text-ink mb-3">{t('recipes.ingredients')}</Text>
                                     {selectedRecipeDetail!.ingredients.map((ing, index) => (
                                         <View key={index} className="flex-row justify-between py-2 border-b border-line">
-                                            <Text className="text-ink capitalize flex-1">{ing.name}</Text>
+                                            <Text className="text-ink capitalize flex-1">{resolveAmount(ing).name}</Text>
                                             <Text className="text-muted">
-                                                {ing.quantity} {ing.unit}
+                                                {isVagueAmount(ing)
+                                                    ? resolveAmount(ing).note
+                                                    : `${ing.quantity} ${ing.unit}`}
                                             </Text>
                                         </View>
                                     ))}
                                 </View>
                             ) : (
-                                <Text className="text-muted mb-6">No ingredients listed for this recipe.</Text>
+                                <Text className="text-muted mb-6">{t('calendar.noIngredients')}</Text>
                             )}
 
                             <View className="mb-8">
-                                <Text className="text-lg font-semibold text-ink mb-3">Instructions</Text>
+                                <Text className="text-lg font-semibold text-ink mb-3">{t('recipes.instructions')}</Text>
                                 {(selectedRecipeDetail?.instructions?.length ?? 0) > 0 ? (
                                     selectedRecipeDetail!.instructions.map((step, index) => (
                                         <View key={index} className="flex-row mb-3">

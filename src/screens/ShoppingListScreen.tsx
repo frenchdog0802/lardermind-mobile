@@ -22,6 +22,7 @@ import { SkeletonList } from '../components/ui/Skeleton';
 import { ErrorBanner } from '../components/ui/ErrorBanner';
 import { useFocusRefresh } from '../hooks/useFocusRefresh';
 import type { MeasurementSystem } from '../utils/units';
+import { isVagueAmount, resolveAmount } from '../utils/amountNote';
 import { colors } from '../theme/tokens';
 import { DRAW_DISTANCE } from '../constants/listPerf';
 
@@ -32,6 +33,8 @@ type ReviewDraft = {
     unit: string;
     selected: boolean;
     hasIngredient: boolean;
+    /** Vague amount text; row is shown read-only and not synced by default. */
+    note?: string;
 };
 
 export default function ShoppingListScreen() {
@@ -116,6 +119,7 @@ export default function ShoppingListScreen() {
 
     const handleUpdateQuantity = useCallback((item: ShoppingListRowItem, delta: number) => {
         const current = shoppingListRef.current.find((i) => i.id === item.id) ?? item;
+        if (isVagueAmount(current)) return;
         const next = current.quantity + delta;
         if (next >= 0) {
             void updateShoppingListItem({ ...current, quantity: next });
@@ -202,14 +206,19 @@ export default function ShoppingListScreen() {
             return;
         }
         setReviewDrafts(
-            pendingSyncItems.map(item => ({
-                id: item.id,
-                name: item.name,
-                quantity: String(item.quantity),
-                unit: item.unit,
-                selected: Boolean(item.ingredient_id),
-                hasIngredient: Boolean(item.ingredient_id),
-            })),
+            pendingSyncItems.map(item => {
+                const vague = isVagueAmount(item);
+                const { name, note } = resolveAmount(item);
+                return {
+                    id: item.id,
+                    name: vague ? name : item.name,
+                    quantity: String(item.quantity),
+                    unit: item.unit,
+                    selected: Boolean(item.ingredient_id) && !vague,
+                    hasIngredient: Boolean(item.ingredient_id),
+                    ...(vague ? { note } : {}),
+                };
+            }),
         );
         setShowReview(true);
     };
@@ -494,6 +503,9 @@ export default function ShoppingListScreen() {
                                         </View>
                                         <Text className="text-ink font-medium capitalize flex-1">{draft.name}</Text>
                                     </TouchableOpacity>
+                                    {draft.note ? (
+                                        <Text className="text-muted ml-8">{draft.note}</Text>
+                                    ) : (
                                     <View className="flex-row gap-2 ml-8">
                                         <TextInput
                                             value={draft.quantity}
@@ -519,6 +531,7 @@ export default function ShoppingListScreen() {
                                             className="flex-[2] p-2 border border-line rounded-lg bg-linen text-ink"
                                         />
                                     </View>
+                                    )}
                                 </View>
                             ))}
                         </ScrollView>

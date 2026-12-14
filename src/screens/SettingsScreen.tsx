@@ -11,6 +11,7 @@ import { userPreferencesApi } from '../api/userPreferences';
 import { colors } from '../theme/tokens';
 import i18n, { AppLanguage, persistLanguage } from '../i18n';
 import { useSubscription } from '../services/iapService';
+import { getBuildStamp } from '../utils/buildInfo';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -430,6 +431,10 @@ export default function SettingsScreen() {
               </Text>
             </TouchableOpacity>
           </View>
+
+          <Text className="text-xs text-muted text-center mt-6 mb-2" testID="settings-build-stamp">
+            {t('settings.version', { stamp: getBuildStamp() })}
+          </Text>
 
           {showSaveMessage ? (
             <View className="absolute bottom-4 left-4 right-4 bg-sage border border-line p-4 rounded-lg flex-row items-center">

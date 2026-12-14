@@ -2,7 +2,7 @@ import type { ShoppingListItem } from '../../types';
 import { mergeNames } from './mergeNames';
 import type { ShoppingListMutationPayload, ShoppingListMutationV1 } from './types';
 
-const TRACKED_FIELDS = ['name', 'quantity', 'unit', 'checked'] as const;
+const TRACKED_FIELDS = ['name', 'quantity', 'unit', 'amount_note', 'checked'] as const;
 
 export function isEmptyPayload(payload: ShoppingListMutationPayload | undefined): boolean {
   if (!payload) return true;
@@ -16,13 +16,15 @@ export function isEmptyPayload(payload: ShoppingListMutationPayload | undefined)
  */
 export function payloadFromEdit(
   before: ShoppingListItem | undefined,
-  after: Pick<ShoppingListItem, 'name' | 'quantity' | 'unit' | 'checked'>,
+  after: Pick<ShoppingListItem, 'name' | 'quantity' | 'unit' | 'checked'> &
+    Partial<Pick<ShoppingListItem, 'amount_note'>>,
 ): ShoppingListMutationPayload {
   if (!before) {
     return {
       name: after.name,
       quantity: after.quantity,
       unit: after.unit,
+      ...(after.amount_note !== undefined ? { amount_note: after.amount_note } : {}),
       checked: after.checked,
     };
   }
@@ -30,6 +32,7 @@ export function payloadFromEdit(
   if (before.name !== after.name) payload.name = after.name;
   if (Number(before.quantity) !== Number(after.quantity)) payload.quantity = after.quantity;
   if ((before.unit ?? '') !== (after.unit ?? '')) payload.unit = after.unit;
+  if ((before.amount_note ?? '') !== (after.amount_note ?? '')) payload.amount_note = after.amount_note ?? '';
   if (Boolean(before.checked) !== Boolean(after.checked)) payload.checked = after.checked;
   return payload;
 }
@@ -44,6 +47,9 @@ export function applyPayload(
     ...(payload.name !== undefined ? { name: payload.name } : {}),
     ...(payload.quantity !== undefined ? { quantity: payload.quantity } : {}),
     ...(payload.unit !== undefined ? { unit: payload.unit } : {}),
+    ...(payload.amount_note !== undefined
+      ? { amount_note: payload.amount_note || undefined }
+      : {}),
     ...(payload.checked !== undefined ? { checked: payload.checked } : {}),
   };
 }

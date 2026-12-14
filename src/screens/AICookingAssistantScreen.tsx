@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { buildPlanPrompt } from '../utils/planPrompt';
 import {
     View,
     Text,
@@ -66,7 +67,7 @@ interface ResponseCardData {
     steps?: string[];
     sourceUrl?: string;
     itemsAdded?: number;
-    items?: Array<{ name: string; quantity?: string | number; unit?: string }>;
+    items?: Array<{ name: string; quantity?: string | number; unit?: string; amount_note?: string }>;
     mealPlanId?: string;
     mealType?: string;
     servingDate?: string;
@@ -74,7 +75,7 @@ interface ResponseCardData {
     meals?: Array<{ meal_name?: string; serving_date?: string; meal_type?: string }>;
     mergedGroups?: number;
     removedDuplicates?: number;
-    suggestions?: Array<{ recipeId?: string; recipeName?: string; matchScore?: number }>;
+    suggestions?: Array<{ recipeId?: string; recipeName?: string; matchScore?: number | null }>;
     actionCount?: number;
     actions?: Array<Record<string, unknown>>;
     message?: string;
@@ -1018,7 +1019,13 @@ export default function AICookingAssistantScreen() {
                 ) : isEmptyChat ? (
                     <ChatEmptyState
                         suggestedPrompts={suggestedPrompts}
-                        onSelectPrompt={setInput}
+                        onSelectPrompt={(prompt) => {
+                            if (prompt === t('ai.planChip')) {
+                                void sendChatMessage(buildPlanPrompt(t));
+                            } else {
+                                setInput(prompt);
+                            }
+                        }}
                     />
                 ) : (
                     <FlashList

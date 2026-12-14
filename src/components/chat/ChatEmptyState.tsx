@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/authContext';
 import { greetingPeriodNow } from '../../utils/chatGreeting';
@@ -34,7 +34,22 @@ export default function ChatEmptyState({
     : periodGreeting;
 
   return (
-    <View className="flex-1 items-center justify-center px-8 py-6" testID="chat-empty-state">
+    // Scrollable so content taller than the space left by the keyboard scrolls instead of
+    // overflowing (a centered non-scrolling View spills over the header and under the composer).
+    <ScrollView
+      className="flex-1"
+      contentContainerStyle={{
+        flexGrow: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: 32,
+        paddingVertical: 24,
+      }}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+      showsVerticalScrollIndicator={false}
+      testID="chat-empty-state"
+    >
       <Text className="font-display text-2xl font-semibold text-ink text-center mb-2">
         {headline}
       </Text>
@@ -61,6 +76,6 @@ export default function ChatEmptyState({
           ))}
         </View>
       ) : null}
-    </View>
+    </ScrollView>
   );
 }

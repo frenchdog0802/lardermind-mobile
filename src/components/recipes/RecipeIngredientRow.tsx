@@ -9,6 +9,8 @@ export type RecipeIngredient = {
   name: string;
   quantity: number;
   unit: string;
+  /** Vague amount text; when set (even '' while editing) the row edits the note instead of qty/unit. */
+  amount_note?: string;
   ingredient_id?: string;
   unit_kind?: string;
   base_unit?: string;
@@ -19,7 +21,7 @@ type RecipeIngredientRowProps = {
   item: RecipeIngredient;
   index: number;
   measurementSystem: MeasurementSystem;
-  onUpdate: (index: number, field: 'name' | 'quantity' | 'unit', value: string) => void;
+  onUpdate: (index: number, field: 'name' | 'quantity' | 'unit' | 'amount_note', value: string) => void;
   onRemove: (index: number) => void;
   nameTestID?: string;
   namePlaceholder?: string;
@@ -42,6 +44,10 @@ function RecipeIngredientRowComponent({
     (text: string) => onUpdate(index, 'quantity', text),
     [index, onUpdate],
   );
+  const handleNoteChange = useCallback(
+    (text: string) => onUpdate(index, 'amount_note', text),
+    [index, onUpdate],
+  );
   const handleUnitChange = useCallback(
     (unit: string) => onUpdate(index, 'unit', unit),
     [index, onUpdate],
@@ -49,6 +55,7 @@ function RecipeIngredientRowComponent({
   const handleRemove = useCallback(() => onRemove(index), [index, onRemove]);
 
   // Only lock the unit picker when catalog/kind is known; bare "pcs" defaults stay open
+  const isVague = item.amount_note !== undefined && !(Number(item.quantity) > 0);
   const resolvedKind = item.unit_kind || undefined;
 
   return (
@@ -65,25 +72,37 @@ function RecipeIngredientRowComponent({
           importantForAutofill="no"
           className="flex-1 p-3 border border-line rounded-lg bg-linen text-ink"
         />
-        <TextInput
-          value={item.quantity.toString()}
-          onChangeText={handleQuantityChange}
-          keyboardType="numeric"
-          autoComplete="off"
-          textContentType="none"
-          className="w-16 p-3 border border-line rounded-lg bg-linen text-ink text-center"
-        />
+        {isVague ? (
+          <TextInput
+            value={item.amount_note ?? ''}
+            onChangeText={handleNoteChange}
+            autoComplete="off"
+            textContentType="none"
+            className="w-24 p-3 border border-line rounded-lg bg-linen text-ink text-center"
+          />
+        ) : (
+          <TextInput
+            value={item.quantity.toString()}
+            onChangeText={handleQuantityChange}
+            keyboardType="numeric"
+            autoComplete="off"
+            textContentType="none"
+            className="w-16 p-3 border border-line rounded-lg bg-linen text-ink text-center"
+          />
+        )}
         <TouchableOpacity hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} onPress={handleRemove} className="p-2">
           <TrashIcon size={18} color={colors.danger} />
         </TouchableOpacity>
       </View>
-      <UnitSelect
-        kind={resolvedKind}
-        value={item.unit}
-        onChange={handleUnitChange}
-        measurementSystem={measurementSystem}
-        preferSystemUnits
-      />
+      {isVague ? null : (
+        <UnitSelect
+          kind={resolvedKind}
+          value={item.unit}
+          onChange={handleUnitChange}
+          measurementSystem={measurementSystem}
+          preferSystemUnits
+        />
+      )}
     </View>
   );
 }

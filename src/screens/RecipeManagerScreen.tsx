@@ -37,14 +37,15 @@ import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/nativ
 import * as ImagePicker from 'expo-image-picker';
 import { imageUploadApi } from '../api/imageUpload';
 import AppHeader from '../components/AppHeader';
-import { QuantityLabel } from '../components/UnitSelect';
 import type { MeasurementSystem } from '../utils/units';
 import { kindOf } from '../utils/units';
+import { isVagueAmount, resolveAmount } from '../utils/amountNote';
 
 import { Recipe, Folder } from '../types';
 import { normalizeRecipe, usePantry } from '../contexts/pantryContext';
 import { CachedImage } from '../components/ui/CachedImage';
 import { SkeletonList } from '../components/ui/Skeleton';
+import { withUncategorizedFolder, filterRecipes, countRecipesByFolder, folderLabel, VIRTUAL_UNCATEGORIZED_ID } from '../utils/recipeFolders';
 import { FolderRow, RecipeRow } from '../components/recipes/RecipeListRows';
 import {
     RecipeIngredientRow,
@@ -63,8 +64,6 @@ import {
 // ============================================================================
 
 // Default folders that always exist (created on backend if not present)
-const DEFAULT_FOLDER_NAMES = ['Uncategorized', 'Favorites', 'Breakfast', 'Lunch', 'Dinner'];
-
 export default function RecipeManagerScreen() {
     const { t } = useTranslation();
     const navigation = useNavigation();
@@ -205,30 +204,17 @@ export default function RecipeManagerScreen() {
     /**
      * Filter recipes based on current folder and search query
      */
-    const filteredRecipes = useMemo(() => {
-        return (Array.isArray(recipes) ? recipes : []).filter((recipe) => {
-            // Filter by folder
-            if (currentFolder && recipe.folder_id !== currentFolder.id) return false;
+    const displayFolders = useMemo(() => withUncategorizedFolder(folders), [folders]);
 
-            // Filter by search query
-            if (!searchQuery.trim()) return true;
-            const query = searchQuery.toLowerCase();
-            const matchesName = recipe.meal_name.toLowerCase().includes(query);
-            const matchesIngredient = recipe.ingredients?.some(
-                (item) => item.name.toLowerCase().includes(query)
-            );
-            return matchesName || matchesIngredient;
-        });
-    }, [recipes, currentFolder, searchQuery]);
+    const filteredRecipes = useMemo(
+        () => filterRecipes(Array.isArray(recipes) ? recipes : [], displayFolders, currentFolder, searchQuery),
+        [recipes, displayFolders, currentFolder, searchQuery],
+    );
 
-    const recipeCountByFolder = useMemo(() => {
-        const map: Record<string, number> = {};
-        for (const r of recipes) {
-            const id = r.folder_id || '';
-            map[id] = (map[id] ?? 0) + 1;
-        }
-        return map;
-    }, [recipes]);
+    const recipeCountByFolder = useMemo(
+        () => countRecipesByFolder(Array.isArray(recipes) ? recipes : [], displayFolders),
+        [recipes, displayFolders],
+    );
 
     const showSkeleton =
         !hasLoadedOnce &&
@@ -342,7 +328,7 @@ export default function RecipeManagerScreen() {
     const patchIngredient = useCallback((
         recipeIngredients: RecipeIngredient[],
         index: number,
-        field: 'name' | 'quantity' | 'unit',
+        field: 'name' | 'quantity' | 'unit' | 'amount_note',
         value: string,
     ): RecipeIngredient[] => {
         const updated = [...recipeIngredients];
@@ -350,6 +336,12 @@ export default function RecipeManagerScreen() {
 
         if (field === 'quantity') {
             updated[index] = { ...current, quantity: parseFloat(value) || 0 };
+            return updated;
+        }
+
+        if (field === 'amount_note') {
+            // Vague amount: keep quantity 0 and unit '' so it never becomes "0 pcs".
+            updated[index] = { ...current, amount_note: value, quantity: 0, unit: '' };
             return updated;
         }
 
@@ -390,7 +382,7 @@ export default function RecipeManagerScreen() {
     );
 
     const handleUpdateNewIngredient = useCallback(
-        (index: number, field: 'name' | 'quantity' | 'unit', value: string) => {
+        (index: number, field: 'name' | 'quantity' | 'unit' | 'amount_note', value: string) => {
             setNewRecipe((prev) => ({
                 ...prev,
                 ingredients: patchIngredient(prev.ingredients || [], index, field, value),
@@ -400,7 +392,7 @@ export default function RecipeManagerScreen() {
     );
 
     const handleUpdateSelectedIngredient = useCallback(
-        (index: number, field: 'name' | 'quantity' | 'unit', value: string) => {
+        (index: number, field: 'name' | 'quantity' | 'unit' | 'amount_note', value: string) => {
             setSelectedRecipe((prev) => {
                 if (!prev) return prev;
                 return {
@@ -460,6 +452,7 @@ export default function RecipeManagerScreen() {
                 const targetFolderId = selectedRecipe.folder_id || currentFolder?.id || '';
                 const editedSnapshot = normalizeRecipe({
                     ...selectedRecipe,
+                    instructions: selectedRecipe.instructions || [],
                     ingredients: validIngredients,
                 });
 
@@ -620,7 +613,9 @@ export default function RecipeManagerScreen() {
      * Handle instructions text change
      */
     const handleInstructionsChange = (text: string) => {
-        const instructionsArray = text.split('\n').filter(line => line.trim());
+        // Keep raw lines (incl. blank/trailing) so Enter works in the controlled input;
+        // serializeRecipePayload trims and drops empties on save.
+        const instructionsArray = text.split(/\r?\n/);
         if (isEditing && selectedRecipe) {
             setSelectedRecipe((prev) => (prev ? { ...prev, instructions: instructionsArray } : prev));
         } else {
@@ -643,17 +638,19 @@ export default function RecipeManagerScreen() {
     // ========================================================================
 
     const handleRenameFolder = useCallback((f: Folder) => {
+        if (f.id === VIRTUAL_UNCATEGORIZED_ID) return;
         setEditingFolder(f);
         setNewFolderName(f.name);
         setShowFolderActions(null);
     }, []);
 
     const handleAddRecipeToFolder = useCallback((f: Folder) => {
-        openAddRecipeForm(f.id);
+        openAddRecipeForm(f.id === VIRTUAL_UNCATEGORIZED_ID ? "" : f.id);
         setShowFolderActions(null);
     }, [openAddRecipeForm]);
 
     const handleRequestDeleteFolder = useCallback((f: Folder) => {
+        if (f.id === VIRTUAL_UNCATEGORIZED_ID) return;
         setFolderToDelete(f);
         setShowDeleteConfirm(true);
         setShowFolderActions(null);
@@ -748,7 +745,7 @@ export default function RecipeManagerScreen() {
                             }`}
                         >
                             <Text className={selected ? 'text-white font-medium' : 'text-ink'}>
-                                {folder.name}
+                                {folderLabel(folder, t)}
                             </Text>
                         </TouchableOpacity>
                     );
@@ -826,14 +823,14 @@ export default function RecipeManagerScreen() {
                         {currentFolder && (
                             <>
                                 <ChevronRightIcon size={16} color={colors.muted} />
-                                <Text className="text-ink font-medium ml-1">{currentFolder.name}</Text>
+                                <Text className="text-ink font-medium ml-1">{folderLabel(currentFolder, t)}</Text>
                             </>
                         )}
                     </View>
 
                     {!currentFolder ? (
                         <FlashList
-                            data={folders}
+                            data={displayFolders}
                             renderItem={renderFolderCard}
                             keyExtractor={(item) => item.id}
                             drawDistance={DRAW_DISTANCE}
@@ -958,7 +955,7 @@ export default function RecipeManagerScreen() {
                                     {uploadingImage ? (
                                         <View className="mb-4 py-8 items-center bg-linen rounded-xl border border-line">
                                             <ActivityIndicator color={colors.herb} />
-                                            <Text className="text-muted mt-2">Uploading…</Text>
+                                            <Text className="text-muted mt-2">{t('common.uploading')}</Text>
                                         </View>
                                     ) : selectedRecipe.image?.url ? (
                                         <View className="relative mb-4">
@@ -1076,20 +1073,16 @@ export default function RecipeManagerScreen() {
                                     ) : null}
 
                                     <View className="border-t border-b border-line py-4">
-                                        <Text className="font-medium text-ink mb-2">Ingredients</Text>
+                                        <Text className="font-medium text-ink mb-2">{t('recipes.ingredients')}</Text>
                                         {(selectedRecipe.ingredients || []).map((item, index) => (
                                             <View key={index} className="flex-row justify-between py-2">
-                                                <Text className="text-ink capitalize">{item.name}</Text>
-                                                {Number(item.quantity) > 0 ? (
-                                                <QuantityLabel
-                                                    quantity={Number(item.quantity)}
-                                                    unit={item.unit}
-                                                    unitKind={item.unit_kind}
-                                                    baseUnit={item.base_unit}
-                                                    defaultDisplayUnit={item.default_display_unit}
-                                                    measurementSystem={measurementSystem}
-                                                    style={{ color: colors.muted }}
-                                                />
+                                                <Text className="text-ink capitalize">{resolveAmount(item).name}</Text>
+                                                {isVagueAmount(item) ? (
+                                                    <Text style={{ color: colors.muted }}>{resolveAmount(item).note}</Text>
+                                                ) : Number(item.quantity) > 0 ? (
+                                                <Text style={{ color: colors.muted }}>
+                                                    {`${Number(item.quantity)} ${item.unit ?? ''}`.trim()}
+                                                </Text>
                                                 ) : null}
                                             </View>
                                         ))}
@@ -1097,7 +1090,7 @@ export default function RecipeManagerScreen() {
 
                                     {(selectedRecipe.instructions?.length ?? 0) > 0 && (
                                         <View className="border-b border-line py-4">
-                                            <Text className="font-medium text-ink mb-2">Instructions</Text>
+                                            <Text className="font-medium text-ink mb-2">{t('recipes.instructions')}</Text>
                                             {selectedRecipe.instructions.map((step, index) => (
                                                 <View key={index} className="flex-row mb-3">
                                                     <View className="w-6 h-6 rounded-full bg-sage items-center justify-center mr-3 mt-0.5">
@@ -1156,7 +1149,7 @@ export default function RecipeManagerScreen() {
                             {uploadingImage ? (
                                 <View className="mb-4 py-8 items-center bg-linen rounded-xl border border-line">
                                     <ActivityIndicator color={colors.herb} />
-                                    <Text className="text-muted mt-2">Uploading…</Text>
+                                    <Text className="text-muted mt-2">{t('common.uploading')}</Text>
                                 </View>
                             ) : newRecipe.image?.url ? (
                                 <View className="relative mb-4">

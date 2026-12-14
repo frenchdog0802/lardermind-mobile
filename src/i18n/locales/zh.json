@@ -2,6 +2,7 @@
   "common": {
     "loading": "載入中...",
     "save": "儲存變更",
+    "uploading": "上傳中…",
     "saving": "儲存中…",
     "cancel": "取消",
     "delete": "刪除",
@@ -141,6 +142,7 @@
     "resetSuccess": "你的密碼已重設，現在可以使用新密碼登入。"
   },
   "settings": {
+    "version": "版本 {{stamp}}",
     "title": "設定",
     "profile": "個人資料",
     "preferences": "偏好",
@@ -196,6 +198,7 @@
     "nameSaveError": "無法儲存名稱，請檢查網路連線後再試一次。"
   },
   "calendar": {
+    "noIngredients": "此食譜沒有列出食材。",
     "title": "烹飪行事曆",
     "addRecipe": "新增食譜",
     "addMeal": "新增餐點",
@@ -211,8 +214,15 @@
     "recipeAdded": "已將食譜加入行事曆！",
     "confirmed": "已標記烹調：{{name}}。食材庫已更新。",
     "skipped": "已標記沒做：{{name}}。食材庫未變更。",
-    "shortage": "已標記烹調，但食材不足：{{summary}}{{extra}}。可至食材庫調整庫存。",
+    "bannerNeed": "需要購買（{{count}}）",
+    "bannerOnList": "已在購物清單（{{count}}）",
+    "bannerToTaste": "適量調味（{{count}}）",
+    "addMissing": "將缺少的食材加入購物清單",
+    "alreadyListed": "清單上已有 {{label}}",
+    "stillMissing": "還缺：{{items}}",
+    "shortage": "已標記烹調，但食材不足。需要：{{summary}}{{extra}}。",
     "andMore": " 及其他 {{count}} 項",
+    "onListSummary": "已在購物清單中：{{summary}}{{extra}}。",
     "selectRecipe": "選擇食譜",
     "searchRecipes": "搜尋食譜...",
     "mealType": "餐別",
@@ -240,7 +250,6 @@
     "empty": "找不到項目",
     "emptyPlanHint": "還沒有食材？我們幫你規劃餐點並列出購物清單。",
     "planCta": "幫我規劃餐點與購物清單",
-    "planPrompt": "幫我規劃這週的晚餐，並列出所有需要購買食材的購物清單。我的庫存是空的。",
     "quantity": "數量",
     "unit": "單位",
     "expiry": "有效期限"
@@ -304,7 +313,20 @@
     "unit": "單位",
     "syncToPantryOffline": "需連線才能將項目加入庫存"
   },
+  "folders": {
+    "uncategorized": "未分類",
+    "favorites": "我的最愛",
+    "breakfast": "早餐",
+    "lunch": "午餐",
+    "dinner": "晚餐"
+  },
   "recipes": {
+    "recipeCount": "{{count}} 道食譜",
+    "uncategorized": "未分類",
+    "folderFavorites": "我的最愛",
+    "folderBreakfast": "早餐",
+    "folderLunch": "午餐",
+    "folderDinner": "晚餐",
     "title": "食譜管理",
     "categories": "分類",
     "folder": "資料夾",
@@ -329,6 +351,9 @@
     "ingredients": "食材",
     "instructions": "作法",
     "preferencesSaved": "偏好已儲存",
+    "matchPercent": "符合 {{pct}}%",
+    "ifStaples": "需基本調味料",
+    "cookable": "可烹調",
     "mealSuggestions": "餐點建議",
     "defineUnitTitle": "設定單位換算",
     "defineUnitSaved": "已儲存",
@@ -368,10 +393,12 @@
       "cook": "我現有的食材可以煮什麼？",
       "pasteList": "我冰箱裡有：\n- 雞胸肉\n- 米\n- 花椰菜\n- 醬油\n\n請加入食材庫，建議可用食譜，再告訴我能煮什麼。"
     },
+    "planChip": "幫我規劃餐點與購物清單",
+    "planPrompt": "請幫我規劃 7 道晚餐，從今天（{{date}}）開始，連續 7 天、每天一道。把每道菜儲存為食譜，安排在行事曆上對應的日期，並把我缺少的食材加入購物清單。",
     "suggestedPrompts": [
       "我冰箱裡有：\n- 雞胸肉\n- 米\n- 花椰菜\n- 醬油\n\n請加入食材庫，建議可用食譜，再告訴我能煮什麼。",
       "我現有的食材可以煮什麼？",
-      "幫我規劃這週剩下的晚餐",
+      "幫我規劃餐點與購物清單",
       "從網址匯入食譜（網站、YouTube 或 Instagram）"
     ],
     "demoWelcome": "試試下方提示，或自己輸入。",

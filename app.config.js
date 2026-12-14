@@ -27,7 +27,17 @@ module.exports = ({ config }) => {
     return iosUrlScheme ? [GOOGLE_PLUGIN, { iosUrlScheme }] : GOOGLE_PLUGIN;
   });
 
-  return { ...config, plugins };
+  // Build stamp shown in Settings so QA can tell which build they are testing.
+  let gitSha = (process.env.EXPO_PUBLIC_GIT_SHA || process.env.EAS_BUILD_GIT_COMMIT_HASH || '').slice(0, 7);
+  if (!gitSha) {
+    try {
+      gitSha = require('child_process').execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    } catch {
+      gitSha = '';
+    }
+  }
+
+  return { ...config, plugins, extra: { ...(config.extra || {}), gitSha } };
 };
 
 module.exports.reverseGoogleClientId = reverseGoogleClientId;

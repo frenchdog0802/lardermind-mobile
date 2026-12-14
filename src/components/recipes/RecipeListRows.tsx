@@ -8,7 +8,9 @@ import {
   TrashIcon,
   EditIcon,
 } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import type { Folder, Recipe } from '../../types';
+import { folderLabel } from '../../utils/recipeFolders';
 import { colors } from '../../theme/tokens';
 
 type FolderRowProps = {
@@ -32,6 +34,7 @@ function FolderRowComponent({
   onAddRecipe,
   onDelete,
 }: FolderRowProps) {
+  const { t } = useTranslation();
   return (
     <TouchableOpacity
       testID={`folder-row-${folder.id}`}
@@ -41,10 +44,10 @@ function FolderRowComponent({
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center flex-1">
           <FolderIcon size={20} color={colors.herb} />
-          <Text className="font-medium text-ink ml-2">{folder.name}</Text>
+          <Text className="font-medium text-ink ml-2">{folderLabel(folder, t)}</Text>
         </View>
         <View className="flex-row items-center">
-          <Text className="text-muted text-sm mr-2">{recipeCount} recipes</Text>
+          <Text className="text-muted text-sm mr-2">{t('recipes.recipeCount', { count: recipeCount })}</Text>
           <TouchableOpacity hitSlop={{ top: 6, bottom: 6, left: 0, right: 0 }}
             onPress={() => onToggleActions(showActions ? null : folder.id)}
             className="p-1"

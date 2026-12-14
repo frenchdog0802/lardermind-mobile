@@ -92,3 +92,19 @@ describe('applyCatalogIngredient', () => {
         expect(row.unit).toBe('cup');
     });
 });
+
+describe('instructions are sent unchanged', () => {
+    const { serializeRecipePayload: ser } = require('../../utils/recipePayload');
+    it('joins textarea lines with \\n without trimming or dropping anything', () => {
+        const out = ser({
+            meal_name: 'x',
+            ingredients: [],
+            instructions: ['Boil water', '', ' Add pasta ', 'Drain'],
+        });
+        expect(out.instructions).toBe('Boil water\n\n Add pasta \nDrain');
+    });
+    it('passes a raw string (even "1. a 2. b") through untouched', () => {
+        expect(ser({ meal_name: 'x', instructions: 'a\r\nb' as any }).instructions).toBe('a\r\nb');
+        expect(ser({ meal_name: 'x', instructions: '1. a 2. b 3. c' as any }).instructions).toBe('1. a 2. b 3. c');
+    });
+});

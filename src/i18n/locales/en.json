@@ -2,6 +2,7 @@
   "common": {
     "loading": "Loading...",
     "save": "Save Changes",
+    "uploading": "Uploading…",
     "saving": "Saving…",
     "cancel": "Cancel",
     "delete": "Delete",
@@ -141,6 +142,7 @@
     "resetSuccess": "Your password has been reset. You can now sign in with your new password."
   },
   "settings": {
+    "version": "Version {{stamp}}",
     "title": "Settings",
     "profile": "Profile",
     "preferences": "Preferences",
@@ -196,6 +198,7 @@
     "nameSaveError": "Could not save your name. Please check your connection and try again."
   },
   "calendar": {
+    "noIngredients": "No ingredients listed for this recipe.",
     "title": "Cooking Calendar",
     "addRecipe": "Add Recipe",
     "addMeal": "Add meal",
@@ -211,8 +214,15 @@
     "recipeAdded": "Recipe added to calendar!",
     "confirmed": "Marked cooked: {{name}}. Pantry updated.",
     "skipped": "Marked didn't cook: {{name}}. No pantry change.",
-    "shortage": "Marked cooked, but pantry was short: {{summary}}{{extra}}. You can adjust stock in Pantry.",
+    "bannerNeed": "Need ({{count}})",
+    "bannerOnList": "Already on your list ({{count}})",
+    "bannerToTaste": "To taste ({{count}})",
+    "addMissing": "Add missing to shopping list",
+    "alreadyListed": "already {{label}} on your list",
+    "stillMissing": "Missing: {{items}}",
+    "shortage": "Marked cooked, but pantry was short. Need: {{summary}}{{extra}}.",
     "andMore": " and {{count}} more",
+    "onListSummary": "Already on your shopping list: {{summary}}{{extra}}.",
     "selectRecipe": "Select Recipe",
     "searchRecipes": "Search recipes...",
     "mealType": "Meal Type",
@@ -240,7 +250,6 @@
     "empty": "No items found",
     "emptyPlanHint": "No ingredients yet? We'll plan and make your shopping list.",
     "planCta": "Plan my meals & shopping list",
-    "planPrompt": "Plan my dinners for this week, and make a shopping list of everything I need to buy. My pantry is empty.",
     "quantity": "Quantity",
     "unit": "Unit",
     "expiry": "Expiry"
@@ -304,7 +313,20 @@
     "unit": "Unit",
     "syncToPantryOffline": "Connect to the internet to add items to pantry"
   },
+  "folders": {
+    "uncategorized": "Uncategorized",
+    "favorites": "Favorites",
+    "breakfast": "Breakfast",
+    "lunch": "Lunch",
+    "dinner": "Dinner"
+  },
   "recipes": {
+    "recipeCount": "{{count}} recipes",
+    "uncategorized": "Uncategorized",
+    "folderFavorites": "Favorites",
+    "folderBreakfast": "Breakfast",
+    "folderLunch": "Lunch",
+    "folderDinner": "Dinner",
     "title": "Recipe Manager",
     "categories": "Categories",
     "folder": "Folder",
@@ -329,6 +351,9 @@
     "ingredients": "Ingredients",
     "instructions": "Instructions",
     "preferencesSaved": "Preferences saved",
+    "matchPercent": "{{pct}}% match",
+    "ifStaples": "if staples",
+    "cookable": "cookable",
     "mealSuggestions": "Meal suggestions",
     "defineUnitTitle": "Set unit conversion",
     "defineUnitSaved": "Saved",
@@ -368,10 +393,12 @@
       "cook": "What can I cook with what I have?",
       "pasteList": "Here’s what’s in my fridge:\n- chicken breast\n- rice\n- broccoli\n- soy sauce\n\nAdd these to my pantry, suggest recipes I can make, then tell me what I can cook."
     },
+    "planChip": "Plan my meals & shopping list",
+    "planPrompt": "Plan 7 dinners for me, one for each day for the next 7 days starting today ({{date}}). Save each dish as a recipe, schedule each one on my calendar on its day, and add any ingredients I'm missing to my shopping list.",
     "suggestedPrompts": [
       "Here’s what’s in my fridge:\n- chicken breast\n- rice\n- broccoli\n- soy sauce\n\nAdd these to my pantry, suggest recipes I can make, then tell me what I can cook.",
       "What can I cook with what I have?",
-      "Plan dinners for the rest of this week",
+      "Plan my meals & shopping list",
       "Import a recipe from a URL (website, YouTube, or Instagram)"
     ],
     "demoWelcome": "Try a prompt below, or type your own.",

@@ -1,4 +1,5 @@
 import React, { useState, createContext, useContext, useCallback, useEffect, useRef, useMemo } from 'react';
+import { normalizeIngredientRow } from '../utils/amountNote';
 import {
     PantryItem,
     ShoppingListItem,
@@ -154,7 +155,9 @@ export function normalizeRecipe(raw: Record<string, unknown> | Recipe): Recipe {
             ? String(r.folder_id ?? r.folderId)
             : '',
         instructions: normalizeInstructions(r.instructions, r.steps),
-        ingredients: Array.isArray(r.ingredients) ? (r.ingredients as Recipe['ingredients']) : [],
+        ingredients: Array.isArray(r.ingredients)
+            ? (r.ingredients as Recipe['ingredients']).map(normalizeIngredientRow)
+            : [],
         image:
             normalizeRecipeImage(r.image) ??
             (imageUrl ? { url: imageUrl, public_id: String(r.image_public_id ?? r.imagePublicId ?? '') } : null),
@@ -807,6 +810,7 @@ export function PantryProvider({ children }: { children: React.ReactNode }) {
                 name: String(item.name ?? '').trim(),
                 quantity: Number(item.quantity ?? 1),
                 unit: String(item.unit ?? 'pcs'),
+                ...(item.amount_note?.trim() ? { amount_note: item.amount_note.trim() } : {}),
                 checked: false,
                 ingredient_id: item.ingredient_id,
                 unit_kind: item.unit_kind,
@@ -823,6 +827,7 @@ export function PantryProvider({ children }: { children: React.ReactNode }) {
                     name: localItem.name,
                     quantity: localItem.quantity,
                     unit: localItem.unit,
+                    ...(localItem.amount_note ? { amount_note: localItem.amount_note } : {}),
                     checked: false,
                 }),
             );

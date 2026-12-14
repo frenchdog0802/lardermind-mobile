@@ -84,8 +84,10 @@ export function QuantityLabel({
   baseUnit,
   defaultDisplayUnit,
   measurementSystem = 'metric',
+  amountNote,
   style,
 }: {
+  amountNote?: string;
   quantity: number;
   unit?: string;
   unitKind?: string;
@@ -94,6 +96,10 @@ export function QuantityLabel({
   measurementSystem?: MeasurementSystem;
   style?: object;
 }) {
+  const note = amountNote?.trim();
+  if (note && !(Number(quantity) > 0)) {
+    return <Text style={style}>{note}</Text>;
+  }
   const { kind, baseUnit: base, displayUnit } = resolveIngredientUnits({
     unit_kind: unitKind,
     base_unit: baseUnit || unit,

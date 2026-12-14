@@ -3,6 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import { PlusIcon, MinusIcon, CheckIcon, TrashIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { QuantityLabel } from '../UnitSelect';
+import { isVagueAmount, resolveAmount } from '../../utils/amountNote';
 import type { MeasurementSystem } from '../../utils/units';
 import { colors } from '../../theme/tokens';
 
@@ -11,6 +12,7 @@ export type ShoppingListRowItem = {
   name: string;
   quantity: number;
   unit: string;
+  amount_note?: string;
   checked: boolean;
   synced_to_pantry?: boolean;
   ingredient_id?: string;
@@ -35,6 +37,8 @@ function ShoppingListRowComponent({
   onRemove,
 }: ShoppingListRowProps) {
   const { t } = useTranslation();
+  const vague = isVagueAmount(item);
+  const { name: displayName, note } = resolveAmount(item);
 
   return (
     <View
@@ -63,7 +67,7 @@ function ShoppingListRowComponent({
           numberOfLines={1}
           style={{ color: item.checked ? colors.muted : colors.ink }}
         >
-          {item.name}
+          {vague ? displayName : item.name}
         </Text>
         {item.checked ? (
           <Text
@@ -78,6 +82,7 @@ function ShoppingListRowComponent({
       </View>
 
       <View className="flex-row items-center gap-1.5 mr-2" style={{ flexShrink: 0 }}>
+        {vague ? null : (
         <Pressable hitSlop={6}
           onPress={() => onUpdateQuantity(item, -0.5)}
           style={{
@@ -90,16 +95,19 @@ function ShoppingListRowComponent({
         >
           <MinusIcon size={16} color={colors.ink} />
         </Pressable>
+        )}
 
         <QuantityLabel
           quantity={item.quantity}
           unit={item.unit}
+          amountNote={vague ? note : undefined}
           measurementSystem={measurementSystem}
           unitKind={item.unit_kind}
           baseUnit={item.base_unit}
           defaultDisplayUnit={item.default_display_unit}
         />
 
+        {vague ? null : (
         <Pressable hitSlop={6}
           onPress={() => onUpdateQuantity(item, 0.5)}
           style={{
@@ -112,6 +120,7 @@ function ShoppingListRowComponent({
         >
           <PlusIcon size={16} color={colors.ink} />
         </Pressable>
+        )}
       </View>
 
       <Pressable hitSlop={6}

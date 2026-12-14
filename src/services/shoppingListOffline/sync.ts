@@ -397,6 +397,7 @@ async function dispatchOp(op: ShoppingListMutationV1): Promise<ApiResponse<unkno
         name: op.payload?.name,
         quantity: op.payload?.quantity,
         unit: op.payload?.unit,
+        ...(op.payload?.amount_note !== undefined ? { amount_note: op.payload.amount_note } : {}),
         checked: op.payload?.checked ?? false,
       },
       options,
