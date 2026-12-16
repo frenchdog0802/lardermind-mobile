@@ -47,6 +47,7 @@ import { CachedImage } from '../components/ui/CachedImage';
 import { SkeletonList } from '../components/ui/Skeleton';
 import { withUncategorizedFolder, filterRecipes, countRecipesByFolder, folderLabel, VIRTUAL_UNCATEGORIZED_ID } from '../utils/recipeFolders';
 import { FolderRow, RecipeRow } from '../components/recipes/RecipeListRows';
+import NutritionPanel from '../components/recipes/NutritionPanel';
 import {
     RecipeIngredientRow,
     type RecipeIngredient,
@@ -78,6 +79,7 @@ export default function RecipeManagerScreen() {
         fetchAllIngredients,
         addRecipe,
         updateRecipe,
+        estimateRecipeNutrition,
         deleteRecipe,
         addFolder,
         updateFolder,
@@ -1101,6 +1103,18 @@ export default function RecipeManagerScreen() {
                                             ))}
                                         </View>
                                     )}
+
+                                    <NutritionPanel
+                                        recipe={selectedRecipe}
+                                        onEstimate={async (id, servings) => {
+                                            const res = await estimateRecipeNutrition(id, servings);
+                                            if (res.success && res.data) {
+                                                const updated = res.data;
+                                                setSelectedRecipe((prev) => (prev && prev.id === id ? updated : prev));
+                                            }
+                                            return res;
+                                        }}
+                                    />
 
                                     <View className="flex-row gap-2 mt-4">
                                         <TouchableOpacity

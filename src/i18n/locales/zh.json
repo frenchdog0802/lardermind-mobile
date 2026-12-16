@@ -344,7 +344,31 @@
     "ingredients": "食材",
     "instructions": "作法",
     "searchIngredient": "搜尋食材...",
-    "searchItem": "搜尋項目..."
+    "searchItem": "搜尋項目...",
+    "nutrition": {
+      "title": "每份營養",
+      "est": "估計",
+      "disclaimer": "每份營養為估計值，不構成醫療或飲食建議。",
+      "kcal": "熱量",
+      "protein": "蛋白質",
+      "carbs": "碳水化合物",
+      "fat": "脂肪",
+      "fiber": "膳食纖維",
+      "sugar": "糖",
+      "sodium": "鈉",
+      "servings": "份數：{{count}}",
+      "estimate": "估算營養",
+      "refresh": "重新估算",
+      "estimating": "估算中…",
+      "kcalChip": "{{kcal}} 大卡",
+      "proTitle": "Pro 功能",
+      "proBody": "營養估算為 Pro 功能，升級後即可估算或重新估算。",
+      "upgrade": "升級",
+      "signupBody": "註冊以儲存你的廚房並使用此功能。",
+      "rateLimited": "目前估算次數過多，請稍後再試。",
+      "failed": "無法估算營養，請再試一次。",
+      "cancel": "取消"
+    }
   },
   "ai": {
     "title": "AI 烹飪助手",

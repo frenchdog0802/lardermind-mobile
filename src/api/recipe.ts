@@ -14,6 +14,10 @@ export const recipeApi = {
     update: (id: string | number, data: Partial<Recipe>): Promise<ApiResponse<Recipe>> =>
         api.put<Recipe>(`recipe/${id}`, data),
 
+    /** Pro-only. Does not consume AI message quota. 403 `pro_required` / `signup_required`. */
+    estimateNutrition: (id: string | number, servings?: number): Promise<ApiResponse<Recipe>> =>
+        api.post<Recipe>(`recipe/${id}/nutrition`, servings ? { servings } : {}),
+
     delete: (id: string | number): Promise<ApiResponse<void>> =>
         api.delete<void>(`recipe/${id}`),
 };

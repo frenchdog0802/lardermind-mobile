@@ -81,6 +81,24 @@ export interface Recipe {
         public_id: string;
         url: string;
     } | null;
+    /** Servings the ingredient quantities are for (1..100). Absent on older backends. */
+    servings?: number | null;
+    /** Per-serving nutrition estimate. Null/absent when none stored. */
+    nutrition?: RecipeNutrition | null;
+}
+
+/** Per-serving estimate (kcal; grams; sodium in mg). Always shown as an estimate. */
+export interface RecipeNutrition {
+    kcal: number;
+    protein_g: number;
+    carbs_g: number;
+    fat_g: number;
+    fiber_g?: number;
+    sugar_g?: number;
+    sodium_mg?: number;
+    source?: 'llm' | 'user';
+    /** Unix seconds. */
+    updated_at?: number | null;
 }
 
 export type ShoppingListItem = {
