@@ -61,6 +61,7 @@ import {
     enrichShoppingNames,
 } from '../utils/fillMissingNames';
 import { serializeRecipePayload } from '../utils/recipePayload';
+import { parseNutrition, parseServings } from '../utils/nutrition';
 
 type ResourceLoading = {
     recipes: boolean;
@@ -161,6 +162,9 @@ export function normalizeRecipe(raw: Record<string, unknown> | Recipe): Recipe {
         image:
             normalizeRecipeImage(r.image) ??
             (imageUrl ? { url: imageUrl, public_id: String(r.image_public_id ?? r.imagePublicId ?? '') } : null),
+        // Only present when the backend sent them (older backends omit both).
+        ...('servings' in r ? { servings: parseServings(r.servings) } : {}),
+        ...('nutrition' in r ? { nutrition: parseNutrition(r.nutrition) } : {}),
     };
 }
 
@@ -188,6 +192,8 @@ interface PantryContextType {
     fetchAllRecipes: () => Promise<Recipe[]>;
     addRecipe: (recipe: Partial<Recipe>) => Promise<ApiResponse<Recipe>>;
     updateRecipe: (recipe: Recipe) => Promise<void>;
+    /** Pro-only estimate; updates the stored recipe on success, returns the envelope so callers can read `code`. */
+    estimateRecipeNutrition: (id: string, servings?: number) => Promise<ApiResponse<Recipe>>;
     deleteRecipe: (id: string) => Promise<void>;
 
     // User settings
@@ -553,6 +559,16 @@ export function PantryProvider({ children }: { children: React.ReactNode }) {
                 : raw) as Record<string, unknown>;
             setRecipes((prev) => prev.map((r) => (r.id === recipe.id ? normalizeRecipe(payload) : r)));
         }
+    }, []);
+
+    const estimateRecipeNutrition = useCallback(async (id: string, servings?: number): Promise<ApiResponse<Recipe>> => {
+        const response = await recipeApi.estimateNutrition(id, servings);
+        if (response.success && response.data) {
+            const updated = normalizeRecipe(response.data as unknown as Record<string, unknown>);
+            setRecipes((prev) => prev.map((r) => (r.id === id ? updated : r)));
+            return { ...response, data: updated };
+        }
+        return response;
     }, []);
 
     const deleteRecipe = useCallback(async (id: string) => {
@@ -1035,6 +1051,7 @@ export function PantryProvider({ children }: { children: React.ReactNode }) {
             addRecipe,
             fetchAllRecipes,
             updateRecipe,
+            estimateRecipeNutrition,
             deleteRecipe,
             updateUserSettings,
             fetchAllFolders,
@@ -1077,6 +1094,7 @@ export function PantryProvider({ children }: { children: React.ReactNode }) {
             addRecipe,
             fetchAllRecipes,
             updateRecipe,
+            estimateRecipeNutrition,
             deleteRecipe,
             updateUserSettings,
             fetchAllFolders,
