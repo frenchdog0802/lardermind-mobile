@@ -344,7 +344,31 @@
     "ingredients": "Ingredients",
     "instructions": "Instructions",
     "searchIngredient": "Search ingredient...",
-    "searchItem": "Search item..."
+    "searchItem": "Search item...",
+    "nutrition": {
+      "title": "Nutrition per serving",
+      "est": "est.",
+      "disclaimer": "Estimated nutrition per serving. Not medical or dietary advice.",
+      "kcal": "Calories",
+      "protein": "Protein",
+      "carbs": "Carbs",
+      "fat": "Fat",
+      "fiber": "Fiber",
+      "sugar": "Sugar",
+      "sodium": "Sodium",
+      "servings": "Servings: {{count}}",
+      "estimate": "Estimate nutrition",
+      "refresh": "Refresh estimate",
+      "estimating": "Estimating…",
+      "kcalChip": "{{kcal}} kcal",
+      "proTitle": "Pro feature",
+      "proBody": "Nutrition estimates are a Pro feature. Upgrade to estimate or refresh.",
+      "upgrade": "Upgrade",
+      "signupBody": "Sign up to save your kitchen and use this feature.",
+      "rateLimited": "Too many estimates right now. Please try again later.",
+      "failed": "Couldn't estimate nutrition. Please try again.",
+      "cancel": "Cancel"
+    }
   },
   "ai": {
     "title": "AI Cooking Assistant",

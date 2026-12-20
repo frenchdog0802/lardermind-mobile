@@ -98,6 +98,8 @@ type RecipeRowProps = {
 };
 
 function RecipeRowComponent({ recipe, onOpen, onEdit, onDelete }: RecipeRowProps) {
+  const { t } = useTranslation();
+  const kcal = recipe.nutrition?.kcal;
   return (
     <TouchableOpacity
       onPress={() => onOpen(recipe)}
@@ -110,6 +112,13 @@ function RecipeRowComponent({ recipe, onOpen, onEdit, onDelete }: RecipeRowProps
             {recipe.ingredients?.length || 0} ingredient
             {(recipe.ingredients?.length || 0) !== 1 ? 's' : ''}
           </Text>
+          {typeof kcal === 'number' ? (
+            <View testID={`recipe-kcal-${recipe.id}`} className="self-start mt-2 px-2 py-0.5 rounded-full bg-sage">
+              <Text className="text-xs text-herb-deep">
+                {`~${t('recipes.nutrition.kcalChip', { kcal: Math.round(kcal) })}`}
+              </Text>
+            </View>
+          ) : null}
         </View>
         <View className="flex-row">
           <TouchableOpacity hitSlop={{ top: 6, bottom: 6, left: 0, right: 0 }}
