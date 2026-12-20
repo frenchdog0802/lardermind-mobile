@@ -11,6 +11,7 @@ import {
     MealPlan,
     ApiResponse,
     ConfirmMealPlanResult,
+    RecipePhotoResult,
 } from '../types';
 import { folderApi } from '../api/folder';
 import { ingredientApi } from '../api/ingredient';
@@ -182,6 +183,7 @@ function normalizeMealPlan(raw: Record<string, unknown> | MealPlan): MealPlan {
         meal_name: String(record.meal_name ?? record.mealName ?? ''),
         image: (record.image as string | null | undefined)
             ?? ((record.image_url as { url?: string } | undefined)?.url ?? null),
+        recipe_image_url: (record.recipe_image_url as string | null | undefined) ?? null,
         status,
     };
 }
@@ -194,6 +196,8 @@ interface PantryContextType {
     updateRecipe: (recipe: Recipe) => Promise<void>;
     /** Pro-only estimate; updates the stored recipe on success, returns the envelope so callers can read `code`. */
     estimateRecipeNutrition: (id: string, servings?: number) => Promise<ApiResponse<Recipe>>;
+    /** Generate/regenerate a dish photo; updates the stored recipe on success. */
+    generateRecipePhoto: (id: string, options?: { force?: boolean }) => Promise<ApiResponse<RecipePhotoResult>>;
     deleteRecipe: (id: string) => Promise<void>;
 
     // User settings
@@ -567,6 +571,16 @@ export function PantryProvider({ children }: { children: React.ReactNode }) {
             const updated = normalizeRecipe(response.data as unknown as Record<string, unknown>);
             setRecipes((prev) => prev.map((r) => (r.id === id ? updated : r)));
             return { ...response, data: updated };
+        }
+        return response;
+    }, []);
+
+    const generateRecipePhoto = useCallback(async (id: string, options?: { force?: boolean }): Promise<ApiResponse<RecipePhotoResult>> => {
+        const response = await recipeApi.generateRecipePhoto(id, options);
+        if (response.success && response.data) {
+            const updated = normalizeRecipe(response.data.recipe as unknown as Record<string, unknown>);
+            setRecipes((prev) => prev.map((r) => (r.id === id ? updated : r)));
+            return { ...response, data: { ...response.data, recipe: updated } };
         }
         return response;
     }, []);
@@ -1052,6 +1066,7 @@ export function PantryProvider({ children }: { children: React.ReactNode }) {
             fetchAllRecipes,
             updateRecipe,
             estimateRecipeNutrition,
+            generateRecipePhoto,
             deleteRecipe,
             updateUserSettings,
             fetchAllFolders,
@@ -1095,6 +1110,7 @@ export function PantryProvider({ children }: { children: React.ReactNode }) {
             fetchAllRecipes,
             updateRecipe,
             estimateRecipeNutrition,
+            generateRecipePhoto,
             deleteRecipe,
             updateUserSettings,
             fetchAllFolders,

@@ -39,6 +39,7 @@ import { DRAW_DISTANCE } from '../constants/listPerf';
 import { ErrorBanner } from '../components/ui/ErrorBanner';
 import { useFocusRefresh } from '../hooks/useFocusRefresh';
 import { colors } from '../theme/tokens';
+import { CachedImage } from '../components/ui/CachedImage';
 
 export default function CalendarScreen() {
     const { t, i18n } = useTranslation();
@@ -456,6 +457,14 @@ export default function CalendarScreen() {
                                         meal.meal_type === 'lunch' ? 'bg-herb' :
                                             meal.meal_type === 'dinner' ? 'bg-herb-deep' : 'bg-muted'
                                         }`} />
+                                    {meal.recipe_image_url ? (
+                                        <CachedImage
+                                            uri={meal.recipe_image_url}
+                                            recyclingKey={`meal-${meal.id}`}
+                                            style={{ width: 48, height: 48, borderRadius: 10, marginRight: 12 }}
+                                            accessibilityLabel={meal.meal_name}
+                                        />
+                                    ) : null}
                                     <View className="flex-1">
                                         <Text className="font-medium text-ink">{meal.meal_name}</Text>
                                         <Text className="text-xs text-muted capitalize">{meal.meal_type}</Text>
@@ -658,6 +667,14 @@ export default function CalendarScreen() {
                                                     className="bg-linen p-4 rounded-xl mb-2.5 border border-line"
                                                 >
                                                     <View className="flex-row justify-between items-center">
+                                                        {item.recipe_image_url ? (
+                                                            <CachedImage
+                                                                uri={item.recipe_image_url}
+                                                                recyclingKey={`hist-${item.id}`}
+                                                                style={{ width: 48, height: 48, borderRadius: 10, marginRight: 12 }}
+                                                                accessibilityLabel={item.meal_name}
+                                                            />
+                                                        ) : null}
                                                         <View className="flex-1 mr-2">
                                                             <Text className="font-medium text-ink">{item.meal_name}</Text>
                                                             {item.status && item.status !== 'PLANNED' && (
