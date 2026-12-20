@@ -47,6 +47,8 @@ import { CachedImage } from '../components/ui/CachedImage';
 import { SkeletonList } from '../components/ui/Skeleton';
 import { withUncategorizedFolder, filterRecipes, countRecipesByFolder, folderLabel, VIRTUAL_UNCATEGORIZED_ID } from '../utils/recipeFolders';
 import { FolderRow, RecipeRow } from '../components/recipes/RecipeListRows';
+import { RecipePhotoBanner } from '../components/recipes/RecipePhotoBanner';
+import { useRecipePhotoGenerator } from '../hooks/useRecipePhotoGenerator';
 import NutritionPanel from '../components/recipes/NutritionPanel';
 import {
     RecipeIngredientRow,
@@ -80,6 +82,7 @@ export default function RecipeManagerScreen() {
         addRecipe,
         updateRecipe,
         estimateRecipeNutrition,
+        generateRecipePhoto,
         deleteRecipe,
         addFolder,
         updateFolder,
@@ -108,6 +111,10 @@ export default function RecipeManagerScreen() {
     const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
     const [isEditing, setIsEditing] = useState(false);
     const [showAddRecipe, setShowAddRecipe] = useState(false);
+    const handlePhotoSuccess = useCallback((result: { recipe: Recipe }) => {
+        setSelectedRecipe((prev) => (prev && prev.id === result.recipe.id ? result.recipe : prev));
+    }, []);
+    const { busyIds: photoBusyIds, run: runGeneratePhoto } = useRecipePhotoGenerator(generateRecipePhoto, handlePhotoSuccess);
 
     // ========================================================================
     // STATE - Folder Modals
@@ -700,8 +707,10 @@ export default function RecipeManagerScreen() {
             onOpen={handleOpenRecipe}
             onEdit={handleEditRecipe}
             onDelete={handleDeleteRecipe}
+            onGeneratePhoto={runGeneratePhoto}
+            photoBusy={Boolean(photoBusyIds[recipe.id])}
         />
-    ), [handleOpenRecipe, handleEditRecipe, handleDeleteRecipe]);
+    ), [handleOpenRecipe, handleEditRecipe, handleDeleteRecipe, runGeneratePhoto, photoBusyIds]);
 
     const handleNavigateBack = () => {
         if (showAddRecipe) {
@@ -1062,17 +1071,19 @@ export default function RecipeManagerScreen() {
                             ) : (
                                 // View Details
                                 <View>
-                                    <Text className="font-bold text-xl text-ink mb-4">
+                                    <View className="mb-4">
+                                        <RecipePhotoBanner
+                                            recipeId={selectedRecipe.id}
+                                            url={selectedRecipe.image?.url}
+                                            height={220}
+                                            variant="hero"
+                                            generating={Boolean(photoBusyIds[selectedRecipe.id])}
+                                            onGenerate={runGeneratePhoto}
+                                        />
+                                    </View>
+                                    <Text className="font-bold text-2xl text-ink mb-4">
                                         {selectedRecipe.meal_name}
                                     </Text>
-
-                                    {selectedRecipe.image?.url ? (
-                                        <CachedImage
-                                            uri={selectedRecipe.image.url}
-                                            className="w-full h-40 rounded-xl mb-4"
-                                            style={{ width: '100%', height: 160, borderRadius: 12 }}
-                                        />
-                                    ) : null}
 
                                     <View className="border-t border-b border-line py-4">
                                         <Text className="font-medium text-ink mb-2">{t('recipes.ingredients')}</Text>

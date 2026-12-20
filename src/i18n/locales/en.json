@@ -368,6 +368,15 @@
       "rateLimited": "Too many estimates right now. Please try again later.",
       "failed": "Couldn't estimate nutrition. Please try again.",
       "cancel": "Cancel"
+    },
+    "photo": {
+      "generate": "Generate photo",
+      "regenerate": "New photo",
+      "generating": "Creating photo…",
+      "quotaTitle": "Daily photo limit reached",
+      "quotaBody": "You've used all of today's recipe photos. Try again tomorrow.",
+      "failedTitle": "Couldn't create photo",
+      "failedBody": "Something went wrong generating the photo. Please try again."
     }
   },
   "ai": {

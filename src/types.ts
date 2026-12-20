@@ -158,6 +158,13 @@ export interface PantryItem {
     default_display_unit?: string;
 }
 
+export interface RecipePhotoResult {
+    recipe: Recipe;
+    image: { url: string; public_id: string };
+    cached: boolean;
+    generated: boolean;
+}
+
 export interface MealPlan {
     id: string;
     meal_type: 'breakfast' | 'lunch' | 'dinner' | 'snack';
@@ -165,6 +172,7 @@ export interface MealPlan {
     recipe_id: string;
     meal_name: string;
     image?: string | null;
+    recipe_image_url?: string | null;
     status?: 'PLANNED' | 'PENDING_CONFIRM' | 'CONFIRMED' | 'SKIPPED';
 }
 

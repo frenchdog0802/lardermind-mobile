@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import type { Folder, Recipe } from '../../types';
 import { folderLabel } from '../../utils/recipeFolders';
 import { colors } from '../../theme/tokens';
+import { RecipePhotoBanner } from './RecipePhotoBanner';
 
 type FolderRowProps = {
   folder: Folder;
@@ -95,17 +96,27 @@ type RecipeRowProps = {
   onOpen: (recipe: Recipe) => void;
   onEdit: (recipe: Recipe) => void;
   onDelete: (id: string) => void;
+  onGeneratePhoto: (recipeId: string, force: boolean) => void;
+  photoBusy?: boolean;
 };
 
-function RecipeRowComponent({ recipe, onOpen, onEdit, onDelete }: RecipeRowProps) {
+function RecipeRowComponent({ recipe, onOpen, onEdit, onDelete, onGeneratePhoto, photoBusy = false }: RecipeRowProps) {
   const { t } = useTranslation();
   const kcal = recipe.nutrition?.kcal;
   return (
     <TouchableOpacity
       onPress={() => onOpen(recipe)}
-      className="bg-surface rounded-xl p-4 mb-3 border border-line"
+      className="bg-surface rounded-xl mb-3 border border-line overflow-hidden"
     >
-      <View className="flex-row justify-between items-start">
+      <RecipePhotoBanner
+        recipeId={recipe.id}
+        url={recipe.image?.url}
+        height={150}
+        variant="card"
+        generating={photoBusy}
+        onGenerate={onGeneratePhoto}
+      />
+      <View className="flex-row justify-between items-start p-4">
         <View className="flex-1">
           <Text className="font-medium text-ink text-lg">{recipe.meal_name}</Text>
           <Text className="text-muted text-sm mt-1">

@@ -368,6 +368,15 @@
       "rateLimited": "目前估算次數過多，請稍後再試。",
       "failed": "無法估算營養，請再試一次。",
       "cancel": "取消"
+    },
+    "photo": {
+      "generate": "生成相片",
+      "regenerate": "重新生成",
+      "generating": "生成中…",
+      "quotaTitle": "已達今日相片上限",
+      "quotaBody": "你今天的食譜相片額度已用完，請明天再試。",
+      "failedTitle": "無法生成相片",
+      "failedBody": "生成相片時發生錯誤，請再試一次。"
     }
   },
   "ai": {
